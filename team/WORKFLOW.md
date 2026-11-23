@@ -18,7 +18,7 @@ Use the branch names already listed in `team/TASK_TRACKER.csv`:
 | Saifallah | `analysis/saifallah-descriptive` |
 | Alia | `analysis/alia-studytime` |
 | Jana | `analysis/jana-correlation` |
-| Mariam | `analysis/mariam-sex-comparison` |
+| Mariam | `analysis/mariam-gender-comparison` |
 | Basmala | `analysis/basmala-failures` |
 | Bassel | `analysis/bassel-regression` |
 
