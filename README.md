@@ -26,7 +26,7 @@ Which selected study-habit and student-background factors are statistically asso
 | `02_Saifallah_Descriptive_Statistics/` | Saifallah | Descriptive statistics and G3 distribution |
 | `03_Alia_Studytime_Analysis/` | Alia | Study-time categories vs G3 |
 | `04_Jana_Correlation_Analysis/` | Jana | Absences vs G3 correlation |
-| `05_Mariam_Sex_Group_Comparison/` | Mariam | F vs M group comparison |
+| `05_Mariam_Gender_Group_Comparison/` | Mariam | F vs M group comparison |
 | `06_Basmala_Failures_Group_Comparison/` | Basmala | Previous failures vs G3 |
 | `07_Bassel_Multiple_Regression/` | Bassel | Multiple regression and diagnostics |
 | `presentation/` | Mohammed (coordinated) | Integrated presentation |
@@ -75,7 +75,7 @@ Use clear, consistent names:
 - `descriptive_g3_summary.xlsx`
 - `studytime_anova.sps`
 - `absences_spearman.py`
-- `sex_group_comparison_results.xlsx`
+- `gender_group_comparison_results.xlsx`
 - `failures_boxplot.png`
 - `multiple_regression_diagnostics.ipynb`
 
