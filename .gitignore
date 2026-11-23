@@ -1,0 +1,29 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+
+# Temporary and lock files
+*.tmp
+*.temp
+*.log
+~$*.xlsx
+~$*.xls
+~$*.pptx
+*.bak
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Keep final project data and deliverables under version control.
+# Do not add a blanket *.csv, *.xlsx, *.sps, *.spv, or *.pptx ignore rule.

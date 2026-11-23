@@ -1,0 +1,37 @@
+name: Analysis task
+description: Track a project analysis or deliverable
+title: "[TASK] "
+labels: ["task"]
+body:
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      placeholder: Member name
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: What needs to be completed?
+    validations:
+      required: true
+  - type: textarea
+    id: deliverables
+    attributes:
+      label: Deliverables
+      description: List the files or results to be submitted.
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status
+      options:
+        - Not Started
+        - In Progress
+        - Under Review
+        - Completed
+    validations:
+      required: true
