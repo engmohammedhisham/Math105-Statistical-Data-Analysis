@@ -11,7 +11,7 @@
 - `analysis/saifallah-descriptive`
 - `analysis/alia-studytime`
 - `analysis/jana-correlation`
-- `analysis/mariam-sex-comparison`
+- `analysis/mariam-gender-comparison`
 - `analysis/basmala-failures`
 - `analysis/bassel-regression`
 
