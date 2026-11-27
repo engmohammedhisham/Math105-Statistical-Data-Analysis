@@ -1,0 +1,8 @@
+﻿Validation,Invalid Count,Status
+G1: Grade between 0 and 20,0,PASS
+G2: Grade between 0 and 20,0,PASS
+G3: Grade between 0 and 20,0,PASS
+Studytime: Values between 1 and 4,0,PASS
+Absences: Non-negative values,0,PASS
+Gender: F or M,0,PASS
+School: GP or MS,0,PASS
