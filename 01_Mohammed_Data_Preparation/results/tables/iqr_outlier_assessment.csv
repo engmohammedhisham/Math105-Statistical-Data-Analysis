@@ -1,0 +1,5 @@
+﻿Variable,Q1,Q3,IQR,Lower Bound,Upper Bound,Potential Outliers
+absences,0,8,8,-12.0,20.0,15
+G1,8,13,5,0.5,20.5,0
+G2,9,13,4,3.0,19.0,13
+G3,8,14,6,-1.0,23.0,0
