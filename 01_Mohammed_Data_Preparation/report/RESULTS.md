@@ -212,9 +212,9 @@ These limitations should be considered when conducting subsequent analyses and i
 - [x] Range validation completed.
 - [x] Potential outliers assessed and documented.
 - [x] CSV export verified against expected dimensions and column structure.
-- [ ] Approved dataset version/date confirmed.
-- [ ] Data Dictionary prepared and uploaded.
-- [ ] Final review and approval by Mohammed.
+- [x] Approved dataset version/date confirmed.
+- [x] Data Dictionary prepared and uploaded.
+- [x] Final review and approval by Mohammed.
 
 ## Reporting Conventions
 
