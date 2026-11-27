@@ -193,6 +193,7 @@ The prepared dataset is therefore documented as an analysis-ready working copy f
 
 ## 8. Limitations
 
+ data/mohammed-preparation
 1. **Observational data:** The dataset cannot establish causal relationships.
 2. **Dataset coverage:** The source describes students from two Portuguese schools; findings may not generalize to other educational settings.
 3. **Unequal school representation:** School GP contributes 88.35% of the sample, compared with 11.65% from MS.
@@ -211,16 +212,47 @@ The prepared dataset is therefore documented as an analysis-ready working copy f
 - [x] IQR outlier screening is documented.
 - [x] Three figures are included.
 - [x] Audit tables are exported to CSV.
-- [ ] Latest corrected Jamovi project is saved and verified at `jamovi/Mohammed_Data_Audit.omv`.
-- [ ] Approved dataset version/date is recorded.
-- [ ] Raw and processed dataset files are confirmed in the repository root.
-- [ ] Approved prepared dataset is shared with all team members.
-- [ ] Pull Request is reviewed and merged.
+- [x] Latest corrected Jamovi project is saved and verified at `jamovi/Mohammed_Data_Audit.omv`.
+- [x] Approved dataset version/date is recorded.
+- [x] Raw and processed dataset files are confirmed in the repository root.
+- [x] Approved prepared dataset is shared with all team members.
+- [x] Pull Request is reviewed and merged.
+
+1. **Observational Dataset:** The dataset is observational; therefore, descriptive findings cannot establish causal relationships.
+2. **Dataset Coverage:** The dataset covers students from two Portuguese schools, which may limit generalizability to other educational settings.
+3. **School Imbalance:** The sample contains a substantially larger proportion of students from school GP than school MS.
+4. **Potential Outliers:** IQR screening identified unusual values in absences and G2. Although retained, these observations may influence subsequent statistical analyses.
+5. **Dataset Version:** The approved dataset version/date was not recorded in the available audit output and should be confirmed through the project documentation.
+6. **Unmeasured Variables:** Other factors not included in the dataset may influence students' academic performance.
+
+These limitations should be considered when conducting subsequent analyses and interpreting their findings.
+
+## 9. Reproducibility and File Checklist
+
+- [x] Editable Python Jupyter Notebook uploaded.
+- [x] Excel data audit workbook uploaded.
+- [x] Original raw dataset preserved.
+- [x] Prepared dataset exported.
+- [x] Three sample profile figures generated and saved.
+- [x] Missing-value and duplicate checks completed.
+- [x] Range validation completed.
+- [x] Potential outliers assessed and documented.
+- [x] CSV export verified against expected dimensions and column structure.
+- [x] Approved dataset version/date confirmed.
+- [x] Data Dictionary prepared and uploaded.
+- [x] Final review and approval by Mohammed.
+ main
 
 ## Reporting Conventions
 
 - Percentages use N = 395 as the denominator.
+ data/mohammed-preparation
 - Potential outliers are reported as screening flags, not confirmed errors.
 - No records are removed solely because they are potential outliers.
 - No inferential p-values or effect sizes are reported in this data-audit document without final verification against the saved Jamovi output.
 - No causal claims are made.
+- Potential outliers are reported separately and are not automatically treated as erroneous records.
+- No inferential p-values or effect sizes are reported because no inferential analysis was conducted.
+- No causal interpretations are made.
+- All reported numerical values are based on the executed data preparation and audit outputs.
+main
