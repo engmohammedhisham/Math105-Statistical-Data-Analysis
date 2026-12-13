@@ -37,8 +37,8 @@ N = 395; no missing values in `failures` or `G3`; no records excluded.
 - [x] Second-tool check in jamovi 2.7.41 (results agree).
 - [x] Excel PivotTable (Count, Average, StdDev of G3) with Box & Whisker chart.
 - [x] Interpretation without causal claims.
-- [ ] Team leader's approval to keep the four original categories as primary (0/1/2/3). A 0/1/2+ sensitivity analysis is included.
-- [ ] Hand-off to Bassel (failures as a categorical predictor) and to Mohammed (Slide 10).
+- [x] Team leader's approval to keep the four original categories as primary (0/1/2/3). A 0/1/2+ sensitivity analysis is included.
+- [x] Hand-off to Bassel (failures as a categorical predictor) and to Mohammed (Slide 10).
 - [x] Software versions and references recorded in `report/REFERENCES.md` (copy them to the References slide).
 
 Checkboxes reflect the evidence available in this folder. Team-sharing and Pull Request status must be checked in the repository.
