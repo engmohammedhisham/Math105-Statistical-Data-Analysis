@@ -20,7 +20,7 @@ This data dictionary describes the original variables included in the UCI Studen
 | Variable | Description | Data Type | Coding / Values |
 |---|---|---|---|
 | school | Student's school | Categorical | GP = Gabriel Pereira; MS = Mousinho da Silveira |
-| gender | Student's sex (renamed from `sex`) | Categorical | F = Female; M = Male |
+| gender | Recorded sex category (renamed from source field `sex`) | Categorical | F = Female; M = Male |
 | age | Student's age in years | Integer | 15–22 |
 | address | Type of home address | Categorical | U = Urban; R = Rural |
 | famsize | Family size | Categorical | LE3 = 3 or fewer; GT3 = More than 3 |
@@ -43,7 +43,7 @@ This data dictionary describes the original variables included in the UCI Studen
 | guardian | Student's guardian | Categorical | mother, father, other |
 | traveltime | Home-to-school travel time | Ordinal | 1 = Less than 15 min; 2 = 15–30 min; 3 = 30–60 min; 4 = More than 60 min |
 | studytime | Weekly study time | Ordinal | 1 = Less than 2 hours; 2 = 2–5 hours; 3 = 5–10 hours; 4 = More than 10 hours |
-| failures | Number of previous class failures | Numeric | Original source-coded values |
+| failures | Number of previous class failures | Categorical (source-coded count) | Observed categories: 0, 1, 2, 3; treated as categorical in the inferential analyses |
 | schoolsup | Extra educational support | Binary | yes, no |
 | famsup | Family educational support | Binary | yes, no |
 | paid | Extra paid classes in the subject | Binary | yes, no |
@@ -63,7 +63,7 @@ This data dictionary describes the original variables included in the UCI Studen
 | Dalc | Workday alcohol consumption | Ordinal | 1 = Very low; 2–4 = Intermediate levels; 5 = Very high |
 | Walc | Weekend alcohol consumption | Ordinal | 1 = Very low; 2–4 = Intermediate levels; 5 = Very high |
 | health | Current health status | Ordinal | 1 = Very bad; 2–4 = Intermediate levels; 5 = Very good |
-| absences | Number of school absences | Integer | 0–93 in the original dataset documentation |
+| absences | Number of school absences | Integer | Non-negative; observed range in this supplied mathematics sample: 0–75 |
 
 ### 2.5 Academic Performance
 
@@ -133,3 +133,6 @@ https://archive.ics.uci.edu/dataset/320/student+performance
 Reference:
 
 Cortez, P., & Silva, A. (2008). Using data mining to predict secondary school student performance.
+
+## Observed Sample Range Note
+The supplied `student-mat.csv` file has observed `absences` values from 0 to 75. This is the observed range in this file; do not replace it with a broader source-documented range when describing this sample.

@@ -1,17 +1,16 @@
-# Handoff notes
+# Studytime Analysis — Handoff Notes
 
-## For Mohammed (results)
-- Table: table_G3_by_studytime.csv
-- Figures: boxplot_G3_studytime.png, meanchart_G3_studytime.png
-- Test results: results_paragraph_EN.md / results_paragraph_AR.md and results_output.txt
-- Key numbers: ANOVA F(3, 391) = 1.73, p = .161; eta^2 = .013; Welch p = .196; Kruskal-Wallis p = .056; Tukey: no significant pair.
+## Verified outputs
+- Primary test: one-way ANOVA, F(3, 391) = 1.73, p = .161, η² = .013.
+- Sensitivity checks: Welch ANOVA p = .196; Kruskal–Wallis H(3) = 7.58, p = .056.
+- Group means: 10.05, 10.17, 11.40, and 11.26 for categories 1–4.
+- No statistically significant difference was detected across the four study-time categories.
 
-## For Bassel (encoding for regression)
-studytime codes: 1 = less than 2 h/week, 2 = 2 to 5 h, 3 = 5 to 10 h, 4 = more than 10 h.
-It is an ordered category. Treat it as categorical (dummy variables) or as ordinal, and state which you chose.
-Group sizes: 105, 198, 65, 27.
+## Speaking points
+1. Explain the four source-defined study-time bands.
+2. Clarify that the codes are categories, not exact numeric hours.
+3. Show the group means and confidence intervals.
+4. Explain the primary ANOVA and sensitivity checks.
+5. State the conclusion cautiously: insufficient evidence of a group difference in this sample.
 
-## Still to add by Alia (from jamovi)
-- The .omv file (File > Save as)
-- The PDF export of results (File > Export > PDF)
-- The eta^2 value from jamovi (ANOVA > ANOVA > Effect Size) should read 0.013
+All calculations are reproduced in the integrated Python pipeline. See `results/tables/studytime_summary.csv` and `studytime_tests.csv`.

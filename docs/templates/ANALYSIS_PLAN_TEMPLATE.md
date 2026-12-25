@@ -46,7 +46,7 @@ State the summaries required before the main analysis:
 - Primary method / test: `[ENTER THE METHOD YOU PLAN TO USE]`
 - Why it answers the research question: `[EXPLAIN]`
 - Significance level: `0.05`, unless the course specifies otherwise.
-- Software: `[Excel / IBM SPSS Statistics / Python — list only what you will actually use]`
+- Software: `Python 3.13 + pandas / NumPy / SciPy / statsmodels / scikit-learn; amCharts 5 for dashboard visualization`
 
 Do not select a test only because it is familiar. Inspect the data and assumptions before confirming the final method.
 
@@ -87,7 +87,7 @@ Examples only; choose based on the actual data:
 
 ## 11. Expected deliverables
 - [ ] Editable Excel workbook, if used.
-- [ ] SPSS syntax (`.sps`) and output (`.spv` or exported PDF), if used.
+- [ ] Python script (`.py`) or notebook (`.ipynb`) and reproducible output files.
 - [ ] Python script (`.py`) or notebook (`.ipynb`), if used.
 - [ ] Final tables in `results/tables/`.
 - [ ] Final figures in `results/figures/`.

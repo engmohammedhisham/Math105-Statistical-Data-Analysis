@@ -1,0 +1,3 @@
+﻿method,coefficient,p_value,N,ci95_low_bootstrap,ci95_high_bootstrap,interpretation
+Spearman (primary),0.017730669122425113,0.7253626110680619,395,-0.09211487477890173,0.12696095526809972,No statistically detectable monotonic association in this sample.
+Pearson (sensitivity),0.03424731615006933,0.49733179554352747,395,,,Linear-correlation sensitivity check.

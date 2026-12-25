@@ -1,0 +1,5 @@
+﻿hypothesis,primary_test,p_raw,p_holm_across_four,significant_raw_0_05,significant_holm_0_05
+Studytime categories vs G3,One-way ANOVA,0.1607228096836638,0.3214456193673276,False,False
+Absences vs G3,Spearman correlation,0.7253626110680619,0.7253626110680619,False,False
+F vs M G3 comparison,Welch t-test,0.03957700303089975,0.11873100909269924,True,False
+Previous failures vs G3,Kruskal–Wallis,1.7326673682737874e-11,6.93066947309515e-11,True,True

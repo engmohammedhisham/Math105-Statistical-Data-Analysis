@@ -1,0 +1,22 @@
+{
+  "python": "3.13.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "pandas": "2.2.3",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "statsmodels": "0.14.6",
+  "scikit_learn": "1.8.0",
+  "matplotlib": "3.10.8",
+  "joblib": "1.5.3",
+  "random_seed": 42,
+  "ml_validation": "Completed in a separate process by scripts/run_advanced_ml.py",
+  "advanced_ml_validation": "Nested 5-fold outer KFold; 3-fold inner GridSearchCV across Ridge, Random Forest and Extra Trees; MAE selection",
+  "selected_ml_model": "RandomForestRegressor",
+  "selected_ml_parameters": {
+    "model": "RandomForestRegressor",
+    "model__max_depth": 3,
+    "model__max_features": 0.8,
+    "model__min_samples_leaf": 5,
+    "model__n_estimators": 60
+  }
+}

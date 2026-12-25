@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Math 105 | Student Performance Intelligence</title>
+  <meta name="description" content="Interactive statistical and machine-learning dashboard for the UCI Student Performance mathematics dataset.">
+  <script src="https://cdn.amcharts.com/lib/version/5.25.4/index.js"></script>
+  <script src="https://cdn.amcharts.com/lib/version/5.25.4/xy.js"></script>
+  <script src="https://cdn.amcharts.com/lib/version/5.25.4/themes/Animated.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a1422;
+      --bg-2: #101e30;
+      --panel: #14243a;
+      --panel-2: #192c43;
+      --panel-3: #20364d;
+      --line: rgba(169, 185, 202, .17);
+      --line-gold: rgba(214, 185, 120, .25);
+      --text: #e9eef3;
+      --muted: #afbbc8;
+      --muted-2: #8999aa;
+      --cyan: #8fc6c5;
+      --cyan-soft: #b9d9d4;
+      --blue: #8ca2bd;
+      --gold: #d6b978;
+      --gold-bright: #ead9ad;
+      --green: #9bc8b6;
+      --danger: #d49b9b;
+      --shadow: 0 12px 34px rgba(0, 0, 0, .18);
+      --glow-cyan: 0 0 16px rgba(143, 198, 197, .045);
+      --glow-gold: 0 0 16px rgba(214, 185, 120, .045);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(76, 111, 137, .10), transparent 38%),
+        linear-gradient(180deg, #0a1422 0%, #101e30 52%, #0a1422 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      min-height: 100vh;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    button, input, select { font: inherit; }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 0 28px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 42px 0 35px;
+      border-bottom: 1px solid rgba(143, 198, 197, .15);
+      background:
+        radial-gradient(circle at 88% 5%, rgba(143,198,197,.075), transparent 28%),
+        radial-gradient(circle at 95% 85%, rgba(214,185,120,.07), transparent 30%),
+        linear-gradient(115deg, #101d30 0%, #172a40 58%, #1b3442 100%);
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: auto -5% -120px 35%; height: 190px;
+      background: radial-gradient(ellipse, rgba(143,198,197,.055), transparent 68%); pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px;
+      color: var(--cyan-soft); font-weight: 900; letter-spacing: -.08em; font-size: 14px;
+      border: 1px solid rgba(143,198,197,.30); background: rgba(143,198,197,.07);
+      box-shadow: none;
+    }
+    .brand-name { font-size: 11px; font-weight: 850; letter-spacing: .14em; color: var(--gold-bright); text-transform: uppercase; }
+    .brand-sub { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .system-status { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: rgba(5,11,25,.38); font-size: 11px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(102,230,176,.8); }
+    .eyebrow { color: var(--cyan-soft); text-transform: uppercase; letter-spacing: .18em; font-size: 10px; font-weight: 850; }
+    h1 { max-width: 950px; margin: 13px 0 12px; font-size: clamp(31px, 4.6vw, 58px); line-height: 1.02; letter-spacing: -.055em; }
+    h1 span { color: var(--gold-bright); text-shadow: 0 0 26px rgba(231,190,99,.15); }
+    .hero-copy { max-width: 810px; color: #b6c8df; font-size: 14px; line-height: 1.75; margin: 0; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 21px; }
+    .hero-meta span { border: 1px solid rgba(145,168,197,.24); border-radius: 999px; padding: 7px 11px; color: #c6d7eb; font-size: 10px; background: rgba(5,11,25,.28); }
+    .hero-meta span.accent { border-color: rgba(214,185,120,.32); color: var(--gold-bright); }
+    main { padding: 25px 0 55px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 13px; margin-bottom: 17px; }
+    .kpi, .panel, .insight, .filter-panel, .conclusion, .model-shell {
+      background: linear-gradient(145deg, rgba(13,30,56,.97), rgba(8,21,41,.97));
+      border: 1px solid var(--line); border-radius: 17px; box-shadow: var(--shadow);
+    }
+    .kpi { padding: 17px 19px; position: relative; overflow: hidden; }
+    .kpi::after { content: ""; position: absolute; right: -22px; top: -34px; width: 90px; height: 90px; border-radius: 50%; background: rgba(54,231,245,.06); filter: blur(2px); }
+    .kpi:nth-child(2)::after, .kpi:nth-child(4)::after { background: rgba(231,190,99,.08); }
+    .kpi-label { display: block; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .kpi-value { display: block; margin-top: 8px; color: var(--cyan-soft); font-size: 30px; line-height: 1; font-weight: 850; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+    .kpi:nth-child(even) .kpi-value { color: var(--gold-bright); }
+    .kpi-note { color: var(--muted-2); font-size: 10px; margin-top: 7px; }
+    .filter-panel { padding: 18px 19px 16px; margin: 0 0 17px; border-color: var(--line-gold); box-shadow: var(--shadow), var(--glow-gold); }
+    .filter-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .filter-title { display: flex; align-items: center; gap: 10px; }
+    .filter-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: var(--gold-bright); background: rgba(231,190,99,.10); border: 1px solid rgba(231,190,99,.28); }
+    .filter-title h2 { margin: 0; font-size: 14px; letter-spacing: .01em; }
+    .filter-title p { margin: 3px 0 0; color: var(--muted-2); font-size: 10px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 11px; }
+    .field { min-width: 0; }
+    .field label { display: block; margin-bottom: 6px; color: #a9bdd6; font-size: 10px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    .field select, .field input[type="number"] {
+      width: 100%; min-height: 39px; padding: 8px 10px; border-radius: 9px; outline: none;
+      color: var(--text); background: #07152b; border: 1px solid rgba(111,151,194,.32);
+    }
+    .field select:focus, .field input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(54,231,245,.10); }
+    select option { background: #0b1931; color: var(--text); }
+    .range-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .range-pair input { min-width: 0; }
+    .slider-line { display: flex; align-items: center; gap: 9px; min-height: 39px; }
+    input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+    .slider-value { min-width: 30px; color: var(--gold-bright); font-size: 12px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+    .filter-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; }
+    .filter-summary { color: var(--cyan-soft); font-size: 11px; font-weight: 750; }
+    .filter-note { color: var(--muted-2); font-size: 10px; line-height: 1.5; margin-top: 9px; }
+    .dashboard-nav { position: sticky; top: 0; z-index: 30; display:flex; align-items:center; gap:7px; padding-top:10px; padding-bottom:10px; background:rgba(10,20,34,.94); border-bottom:1px solid var(--line); backdrop-filter:blur(12px); overflow-x:auto; }
+    .dashboard-nav a { white-space:nowrap; color:#b6c2cf; font-size:10px; font-weight:750; padding:8px 11px; border-radius:8px; border:1px solid transparent; }
+    .dashboard-nav a:hover { color:var(--gold-bright); background:rgba(214,185,120,.07); border-color:var(--line-gold); }
+    .nav-spacer { flex:1; min-width:10px; }
+    .nav-action { white-space:nowrap; }
+    .table-wrap { width:100%; overflow:auto; border:1px solid var(--line); border-radius:11px; }
+    .data-table { width:100%; border-collapse:collapse; min-width:560px; font-size:10px; }
+    .data-table th { position:sticky; top:0; background:#1a2b40; color:var(--gold-bright); text-align:left; font-size:9px; letter-spacing:.055em; padding:10px 9px; border-bottom:1px solid var(--line-gold); white-space:nowrap; }
+    .data-table td { padding:9px; color:#d1dae3; border-bottom:1px solid rgba(169,185,202,.10); vertical-align:top; }
+    .data-table tr:hover td { background:rgba(143,198,197,.045); }
+    .table-note { color:var(--muted-2); font-size:10px; line-height:1.6; margin-top:9px; }
+    .status-pill { display:inline-block; border-radius:99px; padding:4px 7px; font-size:9px; font-weight:800; background:rgba(155,200,182,.10); color:#b8d9c9; border:1px solid rgba(155,200,182,.22); }
+    .status-pill.warn { color:var(--gold-bright); background:rgba(214,185,120,.08); border-color:var(--line-gold); }
+    .data-panel { padding:17px; }
+    .data-panel h3 { margin:0 0 7px; font-size:14px; }
+    .data-panel p { color:var(--muted-2); font-size:10px; line-height:1.6; margin:0 0 12px; }
+    .method-list { margin:0; padding-left:18px; color:#cbd5df; font-size:10px; line-height:1.8; }
+    .explorer-tools { display:flex; gap:9px; align-items:center; flex-wrap:wrap; margin:0 0 12px; }
+    .explorer-tools input { flex:1; min-width:200px; border:1px solid var(--line); background:#122238; color:var(--text); border-radius:9px; padding:10px 12px; }
+    .pager { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; color:var(--muted-2); font-size:10px; }
+    .row-detail { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:12px; }
+    .detail-item { background:rgba(143,198,197,.045); border:1px solid var(--line); border-radius:8px; padding:8px; }
+    .detail-item span { display:block; color:var(--muted-2); font-size:9px; margin-bottom:4px; }
+    .detail-item strong { color:#dce5ed; font-size:10px; overflow-wrap:anywhere; }
+    .subnav-anchor { scroll-margin-top:72px; }
+    .regression-table td:first-child { min-width:200px; }
+    .muted-strong { color:var(--gold-bright); font-weight:800; }
+    @media print { .dashboard-nav, .filter-panel, .explorer-tools, .pager, #predictionForm, .btn { display:none !important; } body { background:#fff !important; color:#172435 !important; } .panel,.kpi,.insight,.conclusion,.model-shell { box-shadow:none !important; break-inside:avoid; } .hero { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+    .btn { cursor: pointer; border: 1px solid rgba(231,190,99,.45); color: var(--gold-bright); background: rgba(231,190,99,.08); padding: 9px 13px; border-radius: 9px; font-size: 10px; font-weight: 800; letter-spacing: .04em; transition: .18s ease; }
+    .btn:hover { background: rgba(231,190,99,.16); box-shadow: 0 0 18px rgba(231,190,99,.12); transform: translateY(-1px); }
+    .btn-primary { color: #102331; background: linear-gradient(100deg, #9bcac5, #c6d8c8); border-color: transparent; box-shadow: 0 5px 16px rgba(143,198,197,.10); }
+    .btn-primary:hover { color: #102331; background: linear-gradient(100deg, #c6d8c8, #9bcac5); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 31px 0 13px; }
+    .section-kicker { color: var(--gold); text-transform: uppercase; letter-spacing: .17em; font-size: 9px; font-weight: 850; margin-bottom: 6px; }
+    .section-head h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; }
+    .section-head p { margin: 0; color: var(--muted-2); font-size: 11px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 15px; }
+    .panel { padding: 17px 18px 14px; min-width: 0; }
+    .panel h3 { margin: 0; font-size: 14px; letter-spacing: -.01em; }
+    .panel .sub { margin: 5px 0 10px; color: var(--muted-2); font-size: 10px; line-height: 1.55; }
+    .chart { width: 100%; height: 280px; }
+    .panel-foot { border-top: 1px solid rgba(113,159,207,.16); padding-top: 9px; color: #8da4c1; font-size: 10px; line-height: 1.55; }
+    .wide { grid-column: 1 / -1; }
+    .insights { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px; margin: 16px 0 8px; }
+    .insight { padding: 15px 17px; }
+    .insight strong { display: block; color: var(--gold); font-size: 9px; letter-spacing: .13em; text-transform: uppercase; margin-bottom: 7px; }
+    .insight span { color: #c1d1e4; font-size: 11px; line-height: 1.6; }
+    .model-shell { padding: 21px; margin-top: 16px; border-color: rgba(54,231,245,.30); background: radial-gradient(circle at 95% 0%, rgba(54,231,245,.10), transparent 32%), linear-gradient(145deg, #0b1c37, #08152b 70%); box-shadow: var(--shadow), var(--glow-cyan); }
+    .model-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+    .model-tag { color: var(--cyan); font-size: 9px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
+    .model-head h2 { margin: 7px 0 6px; font-size: 23px; letter-spacing: -.035em; }
+    .model-head p { margin: 0; max-width: 720px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .api-badge { white-space: nowrap; padding: 8px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .api-badge.online { color: var(--green); border-color: rgba(102,230,176,.35); background: rgba(102,230,176,.07); }
+    .model-layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; }
+    .model-card { border: 1px solid rgba(113,159,207,.20); border-radius: 13px; padding: 16px; background: rgba(5,13,27,.48); min-width: 0; }
+    .model-card h3 { margin: 0 0 5px; font-size: 13px; }
+    .model-card .sub { color: var(--muted-2); font-size: 10px; line-height: 1.5; margin: 0 0 14px; }
+    .predict-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+    .predict-grid .field label { color: #a9bdd6; }
+    .predict-actions { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+    .predict-status { color: var(--muted-2); font-size: 10px; }
+    .result-box { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+    .result-label { color: var(--gold); text-transform: uppercase; letter-spacing: .13em; font-size: 9px; font-weight: 850; }
+    .result-grade { color: var(--cyan-soft); font-size: clamp(42px, 5vw, 61px); font-weight: 900; letter-spacing: -.06em; line-height: 1.05; margin: 11px 0 4px; font-variant-numeric: tabular-nums; }
+    .result-grade small { font-size: 15px; color: var(--muted); letter-spacing: 0; font-weight: 650; }
+    .grade-track { height: 8px; background: rgba(145,168,197,.15); border-radius: 99px; overflow: hidden; margin: 12px 0 10px; }
+    .grade-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--gold)); box-shadow: 0 0 14px rgba(54,231,245,.25); transition: width .45s ease; }
+    .result-copy { color: #9eb2cd; font-size: 10px; line-height: 1.65; }
+    .model-specs { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .model-specs span { padding: 6px 8px; border-radius: 7px; color: #bfd0e4; background: rgba(93,140,255,.09); border: 1px solid rgba(93,140,255,.20); font-size: 9px; }
+    .metrics-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10px; }
+    .metrics-table th { color: var(--gold); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line-gold); }
+    .metrics-table td { color: #c4d3e5; padding: 9px 8px; border-bottom: 1px solid rgba(113,159,207,.12); font-variant-numeric: tabular-nums; }
+    .metrics-table tr.best td:first-child { color: var(--cyan-soft); font-weight: 850; }
+    .conclusion { padding: 21px 23px; margin-top: 17px; }
+    .conclusion h2 { margin: 0 0 10px; font-size: 18px; }
+    .conclusion p { color: #bdcde0; font-size: 11px; line-height: 1.75; margin: 7px 0; }
+    .caveat { margin-top: 12px; border-left: 3px solid var(--gold); padding: 10px 12px; background: rgba(231,190,99,.07); color: #ddc990; font-size: 10px; line-height: 1.65; }
+    footer { padding: 0 0 28px; color: var(--muted-2); font-size: 10px; line-height: 1.7; }
+    .footer-line { border-top: 1px solid rgba(113,159,207,.15); padding-top: 15px; }
+    .empty-state { color: var(--muted); font-size: 11px; padding: 18px; text-align: center; }
+    @media (max-width: 1100px) {
+      .filter-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .model-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 800px) {
+      .shell { padding: 0 17px; }
+      .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .insights { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 520px) {
+      .shell { padding: 0 12px; }
+      .hero { padding: 25px 0 25px; }
+      .topline { align-items: flex-start; }
+      .system-status { font-size: 9px; padding: 7px 8px; }
+      .filter-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .dashboard-nav { top:0; }
+      .row-detail { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .predict-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .kpi { padding: 14px; }
+      .kpi-value { font-size: 25px; }
+      .panel { padding: 15px 13px 12px; }
+      .chart { height: 250px; }
+      .model-shell { padding: 15px; }
+      .model-head { flex-direction: column; }
+      .filter-actions { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="shell hero-inner">
+      <div class="topline">
+        <div class="brand">
+          <div class="brand-mark">M105</div>
+          <div><div class="brand-name">Student Performance Intelligence</div><div class="brand-sub">Statistical Analytics · Machine Learning</div></div>
+        </div>
+        <div class="system-status"><span class="status-dot"></span> Python analytics pipeline</div>
+      </div>
+      <div class="eyebrow">Math 105 · Statistical Data Analysis</div>
+      <h1>What shapes <span>mathematics achievement?</span></h1>
+      <p class="hero-copy">Explore final mathematics grades (G3), study habits, absences, student background and previous failures — then test the nested-CV-selected model in a live prediction lab.</p>
+      <div class="hero-meta">
+        <span>UCI Student Performance · Mathematics</span>
+        <span>395 student records</span>
+        <span>Python · scikit-learn</span>
+        <span class="accent">amCharts 5 · Refined Navy Edition</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="dashboard-nav shell" aria-label="Dashboard sections">
+    <a href="#overview">Overview</a><a href="#projectTeamSection">Project & team</a><a href="#descriptiveSection">Descriptive</a><a href="#statisticalTests">Statistical tests</a><a href="#regressionSection">Regression</a><a href="#mlSection">Machine learning</a><a href="#predictionLab">Prediction lab</a><a href="#dataQualitySection">Data quality & methods</a><a href="#dataExplorerSection">Data explorer</a>
+    <span class="nav-spacer"></span><button class="btn nav-action" id="exportCsv" type="button">Export filtered CSV</button><button class="btn nav-action" id="printDashboard" type="button">Print / Save PDF</button>
+  </nav>
+
+  <main class="shell">
+    <section class="kpis" id="overview" aria-label="Filtered key statistics">
+      <div class="kpi"><span class="kpi-label">Students in current view</span><strong class="kpi-value" id="kpiN">395</strong><div class="kpi-note" id="kpiNNote">of 395 total records</div></div>
+      <div class="kpi"><span class="kpi-label">Average final grade</span><strong class="kpi-value" id="kpiMean">10.42 / 20</strong><div class="kpi-note">Current filtered population</div></div>
+      <div class="kpi"><span class="kpi-label">Median final grade</span><strong class="kpi-value" id="kpiMedian">11.00</strong><div class="kpi-note">Current filtered population</div></div>
+      <div class="kpi"><span class="kpi-label">Zero-grade records</span><strong class="kpi-value" id="kpiZero">38</strong><div class="kpi-note">G3 = 0 in current view</div></div>
+    </section>
+
+    <section class="filter-panel" aria-label="Dashboard filters">
+      <div class="filter-head">
+        <div class="filter-title"><div class="filter-icon">⌁</div><div><h2>Explore with filters</h2><p>Filter the descriptive charts and headline KPIs in real time.</p></div></div>
+        <button class="btn" id="resetFilters" type="button">↺ Reset all filters</button>
+      </div>
+      <div class="filter-grid">
+        <div class="field"><label for="filterSchool">School</label><select id="filterSchool"><option value="all">All schools</option><option value="GP">Gabriel Pereira (GP)</option><option value="MS">Mousinho da Silveira (MS)</option></select></div>
+        <div class="field"><label for="filterGender">Gender</label><select id="filterGender"><option value="all">All</option><option value="F">Female</option><option value="M">Male</option></select></div>
+        <div class="field"><label for="filterAddress">Home area</label><select id="filterAddress"><option value="all">Urban + Rural</option><option value="U">Urban</option><option value="R">Rural</option></select></div>
+        <div class="field"><label for="filterStudytime">Study time</label><select id="filterStudytime"><option value="all">All categories</option><option value="1">&lt;2 hours / week</option><option value="2">2–5 hours / week</option><option value="3">5–10 hours / week</option><option value="4">&gt;10 hours / week</option></select></div>
+        <div class="field"><label for="filterFailures">Previous failures</label><select id="filterFailures"><option value="all">All groups</option><option value="0">0 failures</option><option value="1">1 failure</option><option value="2">2 failures</option><option value="3">3 failures</option></select></div>
+        <div class="field"><label for="filterSchoolsup">School support</label><select id="filterSchoolsup"><option value="all">All</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+        <div class="field"><label for="filterPaid">Paid classes</label><select id="filterPaid"><option value="all">All</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+        <div class="field"><label>Age range</label><div class="range-pair"><input id="filterAgeMin" type="number" min="15" max="22" value="15" aria-label="Minimum age"><input id="filterAgeMax" type="number" min="15" max="22" value="22" aria-label="Maximum age"></div></div>
+      </div>
+      <div class="filter-actions">
+        <div class="field" style="flex:1;max-width:520px"><label for="filterAbsences">Maximum absences <span id="absenceValue" style="color:var(--gold-bright)">75</span></label><div class="slider-line"><input id="filterAbsences" type="range" min="0" max="75" step="1" value="75"><span class="slider-value">75</span></div></div>
+        <div class="filter-summary" id="filterSummary" aria-live="polite">Showing 395 of 395 students</div>
+      </div>
+      <div class="filter-note">Filters affect descriptive summaries and charts only. Inferential p-values, regression coefficients and cross-validation metrics remain the original full-sample results.</div>
+    </section>
+
+    <section class="insights" aria-label="Full-sample findings">
+      <div class="insight"><strong>Strongest group signal</strong><span>Previous failures show the clearest association with G3. The no-failure group has the highest grades; the overall difference remains significant after Holm correction.</span></div>
+      <div class="insight"><strong>Weak or uncertain signals</strong><span>Study-time categories and absences do not show statistically significant bivariate relationships with G3 in the full sample.</span></div>
+      <div class="insight"><strong>Gender comparison</strong><span>The unadjusted mean difference is small and nominally significant, but does not remain significant after Holm correction.</span></div>
+    </section>
+
+    <div class="section-head subnav-anchor" id="projectTeamSection"><div><div class="section-kicker">Project overview</div><h2>Research question & team responsibilities</h2></div><p>Project scope and the original work allocation are included in the dashboard.</p></div>
+    <section class="grid">
+      <article class="panel"><h3>Research question</h3><p class="sub" id="projectResearchQuestion"></p><h3 style="margin-top:16px">Dataset background</h3><p class="sub" id="projectBackground"></p><h3 style="margin-top:16px">Project objectives</h3><ol class="method-list" id="projectObjectivesList"></ol></article>
+      <article class="panel wide"><h3>Team responsibilities</h3><p class="sub">Original allocation from the project team tracker. Central integration and final approval remain subject to each member's review.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Member</th><th>Assigned folder</th><th>Core responsibility</th></tr></thead><tbody id="teamRolesBody"></tbody></table></div></article>
+    </section>
+
+    <div class="section-head subnav-anchor" id="descriptiveSection"><div><div class="section-kicker">01 / Descriptive analytics</div><h2>Explore the evidence</h2></div><p>Hover, zoom and filter the observed student records.</p></div>
+    <section class="grid">
+      <article class="panel"><h3>Final-grade distribution</h3><p class="sub">Frequency of each observed final mathematics grade (G3), 0–20.</p><div id="g3Histogram" class="chart"></div><div class="panel-foot" id="histFoot">Mean 10.42 · SD 4.58 · Median 11 · 38 students recorded G3 = 0.</div></article>
+      <article class="panel"><h3>Study-time categories vs G3</h3><p class="sub">Mean grade by category. Studytime is categorical, not an exact number of hours.</p><div id="studytimeChart" class="chart"></div><div class="panel-foot">Full-sample ANOVA: F(3, 391) = 1.73, p = .161, η² = .013. No significant group difference.</div></article>
+      <article class="panel"><h3>Previous failures vs G3</h3><p class="sub">Filtered group means and medians by the original UCI failure categories.</p><div id="failuresChart" class="chart"></div><div class="panel-foot">Full-sample Kruskal–Wallis: H(3) = 53.12, p &lt; .001, ε² = .135. Groups with 2 and 3 failures are small (n = 17 and 16).</div></article>
+      <article class="panel"><h3>Absences vs final grade</h3><p class="sub">Each dot represents one student in the current filtered view.</p><div id="absencesScatter" class="chart"></div><div class="panel-foot">Full-sample Spearman ρ = .018, p = .725, bootstrap 95% CI approximately [−.092, .127].</div></article>
+      <article class="panel"><h3>Gender-group comparison</h3><p class="sub">Observed group means in the current filtered view; not a causal effect.</p><div id="genderChart" class="chart"></div><div class="panel-foot">Full-sample F − M = −0.95, 95% CI [−1.85, −0.05]; Welch p = .040; Holm-adjusted p = .119.</div></article>
+      <article class="panel"><h3>Current filter profile</h3><p class="sub">Quick composition of the selected records by school and home area.</p><div id="profileChart" class="chart"></div><div class="panel-foot" id="profileFoot">School and home-area counts update with the same global filters.</div></article>
+    </section>
+
+    <div class="section-head subnav-anchor" id="statisticalTests"><div><div class="section-kicker">02 / Inference</div><h2>Statistical tests & evidence</h2></div><p>All inferential results refer to the complete sample (N = 395).</p></div>
+    <section class="grid">
+      <article class="panel wide"><h3>Primary hypotheses · Holm family-wise correction</h3><p class="sub">Four pre-specified bivariate hypotheses. Raw p-values and Holm-adjusted p-values are shown separately.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Hypothesis</th><th>Primary test</th><th>Raw p</th><th>Holm p</th><th>Conclusion after correction</th></tr></thead><tbody id="primaryHypothesesBody"></tbody></table></div><div class="table-note">Only the previous-failures comparison remains statistically significant after Holm correction across the four primary hypotheses.</div></article>
+      <article class="panel wide"><h3>Test diagnostics & sensitivity analyses</h3><p class="sub">Sensitivity tests help assess whether the main conclusion depends strongly on one test's assumptions.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Analysis</th><th>Test</th><th>Statistic</th><th>p-value</th><th>Role</th></tr></thead><tbody id="sensitivityTestsBody"></tbody></table></div></article>
+      <article class="panel wide"><h3>Previous-failures post-hoc comparisons</h3><p class="sub">Dunn pairwise rank comparisons with Holm adjustment. Small group sizes are shown in the descriptive comparison above.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Group A</th><th>Group B</th><th>z</th><th>Raw p</th><th>Holm p</th><th>Adjusted result</th></tr></thead><tbody id="posthocBody"></tbody></table></div></article>
+    </section>
+
+    <div class="section-head subnav-anchor" id="mlSection"><div><div class="section-kicker">03 / Machine learning</div><h2>Model performance & interpretation</h2></div><p>Nested cross-validation results; unchanged by descriptive filters.</p></div>
+    <section class="grid">
+      <article class="panel"><h3>Model comparison · MAE</h3><p class="sub">Mean absolute error from nested outer-fold evaluation. Lower is better.</p><div id="mlChart" class="chart"></div><div class="panel-foot" id="mlComparisonFoot">The nested-CV-selected model, fixed Random Forest reference and mean-only baseline are scored on the same held-out folds.</div></article>
+      <article class="panel"><h3>Predictive feature importance</h3><p class="sub">Fold-wise permutation importance. Larger positive values mean shuffling the feature worsened held-out MAE.</p><div id="importanceChart" class="chart"></div><div class="panel-foot">Importance describes predictive contribution in these folds; it is not evidence of a causal effect.</div></article>
+      <article class="panel wide"><h3>Multiple regression · adjusted associations</h3><p class="sub">OLS coefficients with HC3-robust 95% confidence intervals. Reference categories: studytime = 1, failures = 0, gender = F, schoolsup = no, paid = no.</p><div id="regressionChart" class="chart"></div><div class="panel-foot">R² = .188; adjusted R² = .165. HC3 robust inference is used because heteroskedasticity was detected. G1 and G2 are excluded by design.</div></article>
+      <article class="panel wide"><h3>Cross-validation scorecard</h3><p class="sub">Outer-fold mean ± standard deviation. The standard deviations describe fold variation; they are not confidence intervals.</p><div style="overflow-x:auto"><table class="metrics-table"><thead><tr><th>Model</th><th>MAE ↓</th><th>RMSE ↓</th><th>R² ↑</th><th>Validation design</th></tr></thead><tbody id="modelTableBody"></tbody></table></div></article>
+    </section>
+
+    <div class="section-head subnav-anchor" id="regressionSection"><div><div class="section-kicker">04 / Explanatory model</div><h2>Regression diagnostics & coefficients</h2></div><p>OLS estimates with HC3-robust inference.</p></div>
+    <section class="grid">
+      <article class="panel wide"><h3>Adjusted regression coefficients</h3><p class="sub">Coefficient estimates, HC3 95% confidence intervals, raw p-values and Holm-adjusted p-values across 11 non-intercept terms.</p><div class="table-wrap"><table class="data-table regression-table"><thead><tr><th>Term</th><th>Estimate</th><th>HC3 SE</th><th>95% CI</th><th>Raw p</th><th>Holm p</th><th>After Holm</th></tr></thead><tbody id="regressionCoefficientsBody"></tbody></table></div></article>
+      <article class="panel"><h3>Model diagnostics</h3><p class="sub">Checks used to qualify the OLS model and its robust inference.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Diagnostic</th><th>Value</th><th>p</th><th>Interpretation</th></tr></thead><tbody id="regressionDiagnosticsBody"></tbody></table></div></article>
+      <article class="panel"><h3>Multicollinearity · VIF</h3><p class="sub">Variance inflation factors for the model terms.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Term</th><th>VIF</th></tr></thead><tbody id="vifBody"></tbody></table></div></article>
+    </section>
+
+    <div class="section-head subnav-anchor" id="mlInsights"><div><div class="section-kicker">05 / Model validation</div><h2>Cross-validation stability & error profile</h2></div><p>Out-of-fold diagnostics, not training-set fit.</p></div>
+    <section class="grid">
+      <article class="panel"><h3>Model-family selection by outer fold</h3><p class="sub">Shows which candidate family won the inner-CV search in each outer training split.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Model family</th><th>Outer folds selected</th><th>Share</th></tr></thead><tbody id="modelStabilityBody"></tbody></table></div><h3 style="margin-top:14px">Tree max-depth choice</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>Max depth</th><th>Outer folds selected</th><th>Share</th></tr></thead><tbody id="rfDepthSelectionBody"></tbody></table></div></article>
+      <article class="panel"><h3>Prediction error by observed grade band</h3><p class="sub">Errors are computed from held-out predictions only. Positive residual means the model underpredicted.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Observed G3</th><th>N</th><th>MAE</th><th>RMSE</th><th>Mean residual</th></tr></thead><tbody id="errorProfileBody"></tbody></table></div></article>
+      <article class="panel wide"><h3>Outer-fold results</h3><p class="sub">Outer-fold scores for the nested model-family selection procedure, fixed Random Forest reference, and mean baseline.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Model / procedure</th><th>Fold</th><th>Selected estimator</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead><tbody id="outerFoldBody"></tbody></table></div></article>
+    </section>
+
+    <section class="model-shell" id="predictionLab">
+      <div class="model-head">
+        <div><div class="model-tag">06 / Live model playground</div><h2 id="predictionModelTitle">Final Random Forest · Prediction Lab</h2><p>Send a hypothetical student profile to the final model selected by inner cross-validation and fitted on all 395 records. The model runs locally through the Python API.</p></div>
+        <div class="api-badge" id="apiStatus">Checking local Python model…</div>
+      </div>
+      <div class="model-layout">
+        <form class="model-card" id="predictionForm">
+          <h3>Student profile</h3><p class="sub">Change the inputs and request a new model prediction.</p>
+          <div class="predict-grid">
+            <div class="field"><label for="predAge">Age</label><input id="predAge" type="number" min="15" max="22" value="17" required></div>
+            <div class="field"><label for="predAbsences">Absences</label><input id="predAbsences" type="number" min="0" max="75" value="5" required></div>
+            <div class="field"><label for="predStudytime">Study time</label><select id="predStudytime"><option value="1">&lt;2 hrs/week</option><option value="2" selected>2–5 hrs/week</option><option value="3">5–10 hrs/week</option><option value="4">&gt;10 hrs/week</option></select></div>
+            <div class="field"><label for="predFailures">Previous failures</label><select id="predFailures"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+            <div class="field"><label for="predSchoolsup">School support</label><select id="predSchoolsup"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+            <div class="field"><label for="predPaid">Paid classes</label><select id="predPaid"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+          </div>
+          <div class="predict-actions"><button class="btn btn-primary" id="predictButton" type="submit">Run model prediction ↗</button><span class="predict-status" id="predictStatus" aria-live="polite">Local model API required.</span></div>
+          <div class="model-specs" id="modelSpecs"><span>Nested-CV selected</span><span>Gender excluded</span><span>G1 / G2 excluded</span><span>MAE is primary metric</span></div>
+        </form>
+        <div class="model-card result-box">
+          <div><div class="result-label">Predicted final grade</div><div class="result-grade" id="predictionValue">— <small>/ 20</small></div><div class="grade-track"><div class="grade-fill" id="gradeFill"></div></div><div class="result-copy" id="predictionExplanation">Submit a hypothetical profile to see the fitted model's output here.</div></div>
+          <div class="caveat">Exploratory academic demonstration only. Nested-CV MAE is an average held-out error, not an individual prediction interval. Do not use this model for real student assessment or high-stakes decisions.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head subnav-anchor" id="dataQualitySection"><div><div class="section-kicker">07 / Trust & transparency</div><h2>Data quality, methodology & sources</h2></div><p>Evidence, decisions and limitations in one place.</p></div>
+    <section class="grid">
+      <article class="panel"><h3>Data-quality checks</h3><p class="sub">Automated checks on the raw and prepared mathematics dataset.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Check</th><th>Observed</th><th>Expected</th><th>Status</th></tr></thead><tbody id="dataQualityBody"></tbody></table></div></article>
+      <article class="panel"><h3>Analysis methodology</h3><p class="sub">The rules used to select tests, correct for multiple comparisons and evaluate predictive models.</p><ol class="method-list" id="methodologyList"></ol></article>
+      <article class="panel wide"><h3>Computational environment</h3><p class="sub">Python replaces SPSS as the project's active statistical-computing environment. The analysis is reproducible from the project pipeline; the dashboard is a visualization layer, not a second calculation engine.</p><div class="model-specs"><span>Python 3.13.5 · analysis runtime</span><span>pandas · NumPy · data processing</span><span>SciPy · statistical tests</span><span>statsmodels · regression / HC3</span><span>scikit-learn · machine learning</span><span>Matplotlib · static figures</span><span>amCharts 5 · interactive UI</span></div><p class="sub">SPSS and Jamovi were not used. Existing Excel workbooks are supplementary review files. Original SPSS starter syntax is archived and inactive.</p></article>
+      <article class="panel wide"><h3>Variable dictionary</h3><p class="sub">Definitions of the source variables. G1 and G2 are retained for dataset transparency but excluded from the primary regression and ML models.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Variable</th><th>Type</th><th>Meaning</th></tr></thead><tbody id="dataDictionaryBody"></tbody></table></div></article>
+      <article class="panel wide"><h3>Sources & limitations</h3><p class="sub" id="sourceScopeText">UCI Student Performance mathematics file; 395 records from two Portuguese secondary schools in 2005–2006.</p><div id="referencesList" class="method-list"></div><div class="caveat">The data are observational and historical. Associations are not causal effects. There is no external school/year validation dataset; ML results are exploratory and should not be used for individual student decisions.</div></article>
+    </section>
+
+    <div class="section-head subnav-anchor" id="dataExplorerSection"><div><div class="section-kicker">08 / Record-level inspection</div><h2>Student data explorer</h2></div><p>Search and inspect the original records included in the current filter.</p></div>
+    <section class="panel data-panel">
+      <h3>Filtered student records</h3><p>Search across all available fields. Use “View” to inspect the complete record. Export filtered CSV from the navigation bar.</p>
+      <div class="explorer-tools"><input id="explorerSearch" type="search" placeholder="Search school, gender, variables, grade…" aria-label="Search student records"><span class="filter-summary" id="explorerCount"></span></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Row #</th><th>School</th><th>Gender</th><th>Age</th><th>Home area</th><th>Study time</th><th>Failures</th><th>Support</th><th>Paid</th><th>Absences</th><th>G3</th><th>Details</th></tr></thead><tbody id="explorerTableBody"></tbody></table></div>
+      <div class="pager"><button class="btn" id="explorerPrev" type="button">← Previous</button><span id="explorerPageInfo">Page 1</span><button class="btn" id="explorerNext" type="button">Next →</button></div>
+      <div id="recordDetail" class="row-detail" aria-live="polite"></div>
+    </section>
+
+    <section class="conclusion">
+      <h2>What the evidence supports</h2>
+      <p><strong style="color:var(--gold-bright)">Previous class failures are the clearest signal.</strong> Students with no recorded previous failures have a higher final-grade distribution than students with one or more previous failures. The pattern is supported by the rank-based group test and adjusted post-hoc comparisons.</p>
+      <p><strong style="color:var(--gold-bright)">Other findings need restraint.</strong> Study-time categories and absences do not show significant bivariate relationships with G3. The gender difference is small and does not survive family-wise correction across the four primary bivariate questions.</p>
+      <p><strong style="color:var(--gold-bright)">The predictive extension is exploratory.</strong> The nested-CV-selected model provides a modest improvement over a mean-only baseline, but prediction errors remain several grade points and no independent school or year was available for external validation.</p>
+      <div class="caveat">The dataset contains 395 records from two Portuguese secondary schools in 2005–2006. These observational results describe associations in this sample; they do not establish causation or justify decisions about individual students.</div>
+    </section>
+  </main>
+
+  <footer class="shell"><div class="footer-line">Dataset: Cortez (2008), UCI Student Performance, mathematics file only. Python performs statistical calculations and model inference; amCharts 5 provides browser visualization. The amCharts free-version attribution remains visible on all charts.</div></footer>
+
+  <script>
+    const DATA = __DASHBOARD_DATA__;
+    const COLORS = { cyan: 0x8fc6c5, cyanSoft: 0xb9d9d4, gold: 0xd6b978, blue: 0x8ca2bd, green: 0x9bc8b6, text: 0xe0e7ed, muted: 0xafbbc8, grid: 0x394b60, panel: 0x14243a };
+    const fmt = (v, d = 2) => (v === null || v === undefined || !Number.isFinite(Number(v))) ? "—" : Number(v).toFixed(d);
+    const pFmt = v => (v === null || v === undefined || !Number.isFinite(Number(v))) ? "—" : (Number(v) < .001 ? "< .001" : Number(v).toFixed(3));
+    const safe = v => String(v ?? "—").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const studyLabels = {1:"<2 hours/week",2:"2–5 hours/week",3:"5–10 hours/week",4:">10 hours/week"};
+    const allStudents = DATA.student_records || [];
+    const chartRoots = [];
+    const chartRefs = {};
+    let explorerPage = 0;
+    const explorerPageSize = 20;
+
+    function makeRoot(id) {
+      const root = am5.Root.new(id);
+      root.setThemes([am5themes_Animated.new(root)]);
+      root.interfaceColors.set("text", am5.color(COLORS.text));
+      root.interfaceColors.set("grid", am5.color(COLORS.grid));
+      chartRoots.push(root);
+      return root;
+    }
+    function styleAxes(renderer) {
+      renderer.labels.template.setAll({ fill: am5.color(COLORS.muted), fontSize: 10 });
+      renderer.grid.template.setAll({ stroke: am5.color(COLORS.grid), strokeOpacity: .42 });
+    }
+    function styleTooltip(root) {
+      const tip = am5.Tooltip.new(root, { getFillFromSprite: false, autoTextColor: false });
+      tip.get("background").setAll({ fill: am5.color(0x17283d), fillOpacity: .98, stroke: am5.color(COLORS.gold), strokeOpacity: .65 });
+      tip.label.setAll({ fill: am5.color(0xf0f6ff), fontSize: 11 });
+      return tip;
+    }
+    function makeCategoryChart(id, categoryField, defs, opts = {}) {
+      const root = makeRoot(id);
+      const chart = root.container.children.push(am5xy.XYChart.new(root, { panX: true, panY: false, wheelX: "panX", wheelY: "zoomX", layout: root.verticalLayout, paddingLeft: 4, paddingRight: 8 }));
+      const xr = am5xy.AxisRendererX.new(root, { minGridDistance: 28 }); styleAxes(xr); xr.labels.template.setAll({ oversizedBehavior: "wrap", maxWidth: 105 });
+      const xAxis = chart.xAxes.push(am5xy.CategoryAxis.new(root, { categoryField, renderer: xr }));
+      const yr = am5xy.AxisRendererY.new(root, { minGridDistance: 28 }); styleAxes(yr);
+      const yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, { renderer: yr, min: opts.min ?? 0, max: opts.max, strictMinMax: opts.strictMinMax ?? false }));
+      const series = defs.map(def => {
+        const tip = styleTooltip(root);
+        tip.label.set("text", def.tooltip || "{categoryX}: {valueY}");
+        const s = chart.series.push(am5xy.ColumnSeries.new(root, { name: def.name, xAxis, yAxis, valueYField: def.valueField, categoryXField: categoryField, clustered: true, tooltip: tip }));
+        const c = am5.color(def.color);
+        s.setAll({ fill: c, stroke: c });
+        s.columns.template.setAll({ fill: c, stroke: c, strokeOpacity: 0, cornerRadiusTL: 5, cornerRadiusTR: 5 });
+        s.columns.template.states.create("hover", { fill: am5.color(COLORS.gold), stroke: am5.color(COLORS.gold) });
+        s.appear(650);
+        return s;
+      });
+      chart.appear(500, 80);
+      return { root, chart, xAxis, yAxis, series };
+    }
+    function makeHistogram() {
+      const root = makeRoot("g3Histogram");
+      const chart = root.container.children.push(am5xy.XYChart.new(root, { panX: true, wheelX: "panX", layout: root.verticalLayout, paddingLeft: 4 }));
+      const xr = am5xy.AxisRendererX.new(root, { minGridDistance: 18 }); styleAxes(xr);
+      const xAxis = chart.xAxes.push(am5xy.CategoryAxis.new(root, { categoryField: "grade", renderer: xr }));
+      const yr = am5xy.AxisRendererY.new(root, {}); styleAxes(yr);
+      const yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, { min: 0, renderer: yr }));
+      const histTip = styleTooltip(root); histTip.label.set("text", "G3 = {categoryX}\nStudents: {valueY}");
+      const series = chart.series.push(am5xy.ColumnSeries.new(root, { name: "Students", xAxis, yAxis, categoryXField: "grade", valueYField: "frequency", tooltip: histTip }));
+      series.setAll({ fill: am5.color(COLORS.cyan), stroke: am5.color(COLORS.cyan) });
+      series.columns.template.setAll({ fill: am5.color(COLORS.cyan), strokeOpacity: 0, cornerRadiusTL: 4, cornerRadiusTR: 4 });
+      series.columns.template.states.create("hover", { fill: am5.color(COLORS.gold), stroke: am5.color(COLORS.gold) });
+      chart.appear(500, 80);
+      chartRefs.histogram = { xAxis, series };
+    }
+    function makeScatter() {
+      const root = makeRoot("absencesScatter");
+      const chart = root.container.children.push(am5xy.XYChart.new(root, { panX: true, panY: true, wheelX: "panX", wheelY: "zoomXY", paddingLeft: 4 }));
+      const xr = am5xy.AxisRendererX.new(root, { minGridDistance: 35 }); styleAxes(xr);
+      const xAxis = chart.xAxes.push(am5xy.ValueAxis.new(root, { renderer: xr, min: 0 }));
+      const yr = am5xy.AxisRendererY.new(root, { minGridDistance: 30 }); styleAxes(yr);
+      const yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, { renderer: yr, min: 0, max: 20, strictMinMax: true }));
+      const scatterTip = styleTooltip(root); scatterTip.label.set("text", "Absences: {valueX}\nG3: {valueY}");
+      const series = chart.series.push(am5xy.LineSeries.new(root, { name: "Students", xAxis, yAxis, valueXField: "x", valueYField: "y", strokeOpacity: 0, tooltip: scatterTip }));
+      series.strokes.template.setAll({ strokeOpacity: 0 });
+      series.bullets.push((r, s) => am5.Bullet.new(r, { sprite: am5.Circle.new(r, { radius: 3.8, fill: am5.color(COLORS.cyan), fillOpacity: .65, stroke: am5.color(COLORS.gold), strokeOpacity: .28, strokeWidth: 1 }) }));
+      chart.appear(500, 80);
+      chartRefs.scatter = { series };
+    }
+    function makeHorizontalChart(id, categoryField, valueField, color, tooltipText, min, max) {
+      const root = makeRoot(id);
+      const chart = root.container.children.push(am5xy.XYChart.new(root, { panX: true, wheelX: "panX", layout: root.verticalLayout, paddingLeft: 4 }));
+      const xr = am5xy.AxisRendererX.new(root, { minGridDistance: 35 }); styleAxes(xr);
+      const xAxis = chart.xAxes.push(am5xy.ValueAxis.new(root, { renderer: xr, min, max, strictMinMax: Number.isFinite(max) }));
+      const yr = am5xy.AxisRendererY.new(root, { inversed: true, minGridDistance: 20 }); styleAxes(yr); yr.labels.template.setAll({ fontSize: 10, maxWidth: 190, oversizedBehavior: "wrap" });
+      const yAxis = chart.yAxes.push(am5xy.CategoryAxis.new(root, { categoryField, renderer: yr }));
+      const tip = styleTooltip(root); tip.label.set("text", tooltipText || "{categoryY}: {valueX}");
+      const series = chart.series.push(am5xy.ColumnSeries.new(root, { name: valueField, xAxis, yAxis, valueXField: valueField, categoryYField: categoryField, tooltip: tip }));
+      const base = am5.color(color); series.setAll({ fill: base, stroke: base });
+      series.columns.template.setAll({ height: am5.percent(58), strokeOpacity: 0, fill: base });
+      if (id === "regressionChart") series.columns.template.adapters.add("fill", (fill, target) => target.dataItem?.dataContext?.coefficient < 0 ? am5.color(COLORS.gold) : am5.color(COLORS.cyan));
+      chart.appear(500, 80);
+      return { root, chart, xAxis, yAxis, series };
+    }
+
+    function median(values) {
+      if (!values.length) return null;
+      const s = [...values].sort((a,b) => a-b), m = Math.floor(s.length/2);
+      return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2;
+    }
+    function summarize(rows, key, levels, labelFn) {
+      return levels.map(level => {
+        const subset = rows.filter(r => String(r[key]) === String(level));
+        if (!subset.length) return null;
+        const values = subset.map(r => Number(r.G3));
+        return { category: labelFn(level), N: subset.length, mean_G3: values.reduce((a,b)=>a+b,0)/values.length, median_G3: median(values) };
+      }).filter(Boolean);
+    }
+    function currentRows() {
+      const school = document.getElementById("filterSchool").value;
+      const gender = document.getElementById("filterGender").value;
+      const address = document.getElementById("filterAddress").value;
+      const studytime = document.getElementById("filterStudytime").value;
+      const failures = document.getElementById("filterFailures").value;
+      const schoolsup = document.getElementById("filterSchoolsup").value;
+      const paid = document.getElementById("filterPaid").value;
+      let minAge = Math.max(15, Math.min(22, Number(document.getElementById("filterAgeMin").value || 15)));
+      let maxAge = Math.max(15, Math.min(22, Number(document.getElementById("filterAgeMax").value || 22)));
+      if (minAge > maxAge) [minAge, maxAge] = [maxAge, minAge];
+      const maxAbsences = Number(document.getElementById("filterAbsences").value);
+      return allStudents.filter(r =>
+        (school === "all" || r.school === school) &&
+        (gender === "all" || r.gender === gender) &&
+        (address === "all" || r.address === address) &&
+        (studytime === "all" || Number(r.studytime) === Number(studytime)) &&
+        (failures === "all" || Number(r.failures) === Number(failures)) &&
+        (schoolsup === "all" || r.schoolsup === schoolsup) &&
+        (paid === "all" || r.paid === paid) &&
+        Number(r.age) >= minAge && Number(r.age) <= maxAge &&
+        Number(r.absences) <= maxAbsences
+      );
+    }
+    function updateDashboard() {
+      const rows = currentRows();
+      const n = rows.length;
+      const grades = rows.map(r => Number(r.G3));
+      const mean = n ? grades.reduce((a,b)=>a+b,0)/n : null;
+      const med = median(grades);
+      const zeros = grades.filter(v=>v===0).length;
+      document.getElementById("kpiN").textContent = n.toLocaleString();
+      document.getElementById("kpiNNote").textContent = `of ${allStudents.length.toLocaleString()} total records`;
+      document.getElementById("kpiMean").textContent = mean === null ? "—" : `${fmt(mean)} / 20`;
+      document.getElementById("kpiMedian").textContent = med === null ? "—" : fmt(med);
+      document.getElementById("kpiZero").textContent = zeros.toLocaleString();
+      document.getElementById("filterSummary").textContent = `Showing ${n.toLocaleString()} of ${allStudents.length.toLocaleString()} students`;
+      document.getElementById("absenceValue").textContent = document.getElementById("filterAbsences").value;
+      document.querySelector("#filterAbsences + .slider-value").textContent = document.getElementById("filterAbsences").value;
+      document.getElementById("histFoot").textContent = n ? `Filtered mean ${fmt(mean)} · median ${fmt(med)} · ${zeros} students recorded G3 = 0.` : "No records match the current filters.";
+
+      const hist = Array.from({length:21}, (_,g) => ({ grade: String(g), frequency: grades.filter(v=>v===g).length }));
+      chartRefs.histogram.xAxis.data.setAll(hist); chartRefs.histogram.series.data.setAll(hist);
+      const st = summarize(rows, "studytime", [1,2,3,4], v => studyLabels[v]);
+      chartRefs.study.xAxis.data.setAll(st); chartRefs.study.series[0].data.setAll(st);
+      const fail = summarize(rows, "failures", [0,1,2,3], v => `Failures ${v}`);
+      chartRefs.fail.xAxis.data.setAll(fail); chartRefs.fail.series.forEach(s => s.data.setAll(fail));
+      chartRefs.scatter.series.data.setAll(rows.map(r=>({x:Number(r.absences), y:Number(r.G3)})));
+      const gen = summarize(rows, "gender", ["F","M"], v => v === "F" ? "Female" : "Male");
+      chartRefs.gender.xAxis.data.setAll(gen); chartRefs.gender.series[0].data.setAll(gen);
+      const profile = [
+        {category:"Gabriel Pereira", N:rows.filter(r=>r.school==="GP").length},
+        {category:"Mousinho da Silveira", N:rows.filter(r=>r.school==="MS").length}
+      ];
+      const urbanN = rows.filter(r=>r.address==="U").length;
+      const ruralN = rows.filter(r=>r.address==="R").length;
+      chartRefs.profile.xAxis.data.setAll(profile); chartRefs.profile.series[0].data.setAll(profile);
+      document.getElementById("profileFoot").textContent = `Home area: Urban ${urbanN} · Rural ${ruralN}.`;
+      renderExplorer(rows);
+    }
+
+    function buildModelTable() {
+      const body = document.getElementById("modelTableBody");
+      body.innerHTML = DATA.ml_comparison.map(row => {
+        const best = row.model === "Nested model-family selection" ? "best" : "";
+        return `<tr class="${best}"><td>${safe(row.model)}</td><td>${fmt(row.MAE_mean,3)} ± ${fmt(row.MAE_sd,3)}</td><td>${fmt(row.RMSE_mean,3)} ± ${fmt(row.RMSE_sd,3)}</td><td>${fmt(row.R2_mean,3)} ± ${fmt(row.R2_sd,3)}</td><td>${safe(row.evaluation || "Outer-fold evaluation")}</td></tr>`;
+      }).join("");
+      const selected = DATA.ml_comparison.find(x => x.model === "Nested model-family selection");
+      const baseline = DATA.ml_comparison.find(x => x.model === "Mean baseline");
+      if (selected && baseline) {
+        const gain = (baseline.MAE_mean - selected.MAE_mean) / baseline.MAE_mean * 100;
+        document.getElementById("mlComparisonFoot").textContent = `Nested model-selection MAE ${fmt(selected.MAE_mean,3)} vs mean baseline ${fmt(baseline.MAE_mean,3)} (${fmt(gain,1)}% lower MAE). This is a modest exploratory gain, not external validation.`;
+      }
+    }
+
+    function renderTableRows(id, rows, cells) {
+      const body = document.getElementById(id);
+      if (!body) return;
+      body.innerHTML = (rows || []).map(row => `<tr>${cells(row).map(v => `<td>${v}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="12">No records available.</td></tr>`;
+    }
+
+    function renderEvidencePanels() {
+      renderTableRows("primaryHypothesesBody", DATA.primary_hypotheses || [], r => [
+        safe(r.hypothesis), safe(r.primary_test), pFmt(r.p_raw), pFmt(r.p_holm_across_four),
+        r.significant_holm_0_05 ? '<span class="status-pill">Significant</span>' : '<span class="status-pill warn">Not significant</span>'
+      ]);
+      const sens = [];
+      (DATA.studytime_tests || []).forEach(r => sens.push({group:"Studytime vs G3",...r,role:r.test.includes("(primary)")?"Primary":"Sensitivity"}));
+      (DATA.absences_correlations || []).forEach(r => sens.push({group:"Absences vs G3",statistic:r.coefficient,p_value:r.p_value,test:r.method,role:r.method.toLowerCase().includes("primary")?"Primary":"Sensitivity"}));
+      (DATA.gender_tests || []).forEach(r => sens.push({group:"Gender comparison",...r,role:r.test.includes("primary")?"Primary":"Sensitivity"}));
+      (DATA.failures_tests || []).forEach(r => sens.push({group:"Previous failures vs G3",...r,role:r.test.includes("primary")?"Primary":"Sensitivity"}));
+      renderTableRows("sensitivityTestsBody", sens, r => [safe(r.group), safe(r.test || r.method), fmt(r.statistic,3), pFmt(r.p_value), safe(r.role || "Sensitivity")]);
+      renderTableRows("posthocBody", DATA.failures_posthoc || [], r => [safe(r.group_a), safe(r.group_b), fmt(r.z,3), pFmt(r.p_raw), pFmt(r.p_holm), Number(r.p_holm) < .05 ? '<span class="status-pill">Significant</span>' : '<span class="status-pill warn">Not significant</span>']);
+      renderTableRows("regressionCoefficientsBody", DATA.regression_coefficients || [], r => [safe(r.term), fmt(r.coefficient,3), fmt(r.robust_se_HC3,3), `[${fmt(r.ci95_low_HC3,3)}, ${fmt(r.ci95_high_HC3,3)}]`, pFmt(r.p_value_HC3), pFmt(r.p_holm_across_model_terms), r.significant_after_holm_0_05 ? '<span class="status-pill">Yes</span>' : '<span class="status-pill warn">No</span>']);
+      renderTableRows("regressionDiagnosticsBody", DATA.regression_diagnostics || [], r => [safe(r.diagnostic), fmt(r.value,3), pFmt(r.p_value), safe(r.interpretation)]);
+      renderTableRows("vifBody", DATA.regression_vif || [], r => [safe(r.term), fmt(r.VIF,3)]);
+      renderTableRows("dataQualityBody", DATA.data_quality_checks || [], r => [safe(r.check), safe(r.observed), safe(r.expected), r.status === "PASS" ? '<span class="status-pill">PASS</span>' : '<span class="status-pill warn">CHECK</span>']);
+      renderTableRows("dataDictionaryBody", DATA.data_dictionary || [], r => [safe(r.variable), safe(r.type), safe(r.meaning)]);
+      const methodList = document.getElementById("methodologyList");
+      methodList.innerHTML = (DATA.methodology_summary || []).map(x => `<li>${safe(x)}</li>`).join("");
+      const refList = document.getElementById("referencesList");
+      refList.innerHTML = (DATA.references || []).map(x => `<li>${safe(x.citation)} <a href="${safe(x.url)}" target="_blank" rel="noopener">Source</a></li>`).join("");
+      const scope = DATA.dashboard_notes?.data_scope || "UCI Student Performance mathematics dataset.";
+      document.getElementById("sourceScopeText").textContent = scope;
+
+      const overview = DATA.project_overview || {};
+      document.getElementById("projectResearchQuestion").textContent = overview.research_question || "Research question not supplied.";
+      document.getElementById("projectBackground").textContent = overview.background || "Dataset background not supplied.";
+      document.getElementById("projectObjectivesList").innerHTML = (overview.objectives || []).map(x => `<li>${safe(x)}</li>`).join("");
+      renderTableRows("teamRolesBody", DATA.team_roles || [], r => [safe(r.Member), safe(r["Assigned folder"]), safe(r["Core responsibility"])]);
+
+      const nested = DATA.ml_nested_cv || {};
+      renderTableRows("modelStabilityBody", nested.selection_frequency || [], r => [safe(r.model), safe(r.folds_selected), `${fmt(r.share_percent,0)}%`]);
+      renderTableRows("rfDepthSelectionBody", nested.tree_depth_selection_frequency || [], r => [safe(r.max_depth), safe(r.folds_selected), `${fmt(r.share_percent,0)}%`]);
+      renderTableRows("errorProfileBody", nested.error_profile || [], r => [safe(r.observed_grade_band), safe(r.N), fmt(r.MAE,3), fmt(r.RMSE,3), fmt(r.mean_residual,3)]);
+      renderTableRows("outerFoldBody", nested.fold_results || [], r => [safe(r.model), safe(r.fold), safe(r.selected_estimator), fmt(r.MAE,3), fmt(r.RMSE,3), fmt(r.R2,3)]);
+      document.getElementById("predictionModelTitle").textContent = `${nested.final_model_name || DATA.ml_model?.name || "Random Forest"} · Prediction Lab`;
+      const spec = document.getElementById("modelSpecs");
+      const params = DATA.ml_model?.parameters || {};
+      const paramBits = Object.entries(params).filter(([k]) => k !== "model").slice(0,3).map(([k,v]) => `<span>${safe(k.replace("model__", ""))}: ${safe(v)}</span>`);
+      spec.innerHTML = `<span>Nested-CV selected</span>${paramBits.join("")}<span>Gender excluded</span><span>G1 / G2 excluded</span>`;
+    }
+
+    function renderExplorer(rows) {
+      const query = (document.getElementById("explorerSearch")?.value || "").trim().toLowerCase();
+      const searched = query ? rows.filter(row => Object.entries(row).some(([k,v]) => `${k} ${v}`.toLowerCase().includes(query))) : rows;
+      const pageCount = Math.max(1, Math.ceil(searched.length / explorerPageSize));
+      explorerPage = Math.min(explorerPage, pageCount - 1);
+      const start = explorerPage * explorerPageSize;
+      const pageRows = searched.slice(start, start + explorerPageSize);
+      const body = document.getElementById("explorerTableBody");
+      body.innerHTML = pageRows.map(r => `<tr><td>${safe(r.row_id)}</td><td>${safe(r.school)}</td><td>${safe(r.gender)}</td><td>${safe(r.age)}</td><td>${safe(r.address)}</td><td>${safe(r.studytime)}</td><td>${safe(r.failures)}</td><td>${safe(r.schoolsup)}</td><td>${safe(r.paid)}</td><td>${safe(r.absences)}</td><td>${safe(r.G3)}</td><td><button class="btn" data-row-id="${safe(r.row_id)}" type="button">View</button></td></tr>`).join("") || '<tr><td colspan="12">No matching records.</td></tr>';
+      document.getElementById("explorerCount").textContent = `${searched.length.toLocaleString()} matching rows`;
+      document.getElementById("explorerPageInfo").textContent = `Page ${explorerPage + 1} of ${pageCount}`;
+      document.getElementById("explorerPrev").disabled = explorerPage === 0;
+      document.getElementById("explorerNext").disabled = explorerPage >= pageCount - 1;
+    }
+
+    function showRecordDetail(rowId) {
+      const row = allStudents.find(r => String(r.row_id) === String(rowId));
+      if (!row) return;
+      document.getElementById("recordDetail").innerHTML = Object.entries(row).map(([key,value]) => `<div class="detail-item"><span>${safe(key)}</span><strong>${safe(value)}</strong></div>`).join("");
+    }
+
+    function exportFilteredCSV() {
+      const rows = currentRows();
+      if (!rows.length) return;
+      const headers = Object.keys(rows[0]);
+      const csv = [headers.join(","), ...rows.map(row => headers.map(h => `"${String(row[h] ?? "").replace(/"/g,'""')}"`).join(","))].join("\r\n");
+      const blob = new Blob(["\ufeff", csv], {type:"text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href = url; link.download = "math105_filtered_student_records.csv"; link.click();
+      URL.revokeObjectURL(url);
+    }
+    function initCharts() {
+      makeHistogram();
+      chartRefs.study = makeCategoryChart("studytimeChart", "category", [{name:"Mean G3", valueField:"mean_G3", color:COLORS.cyan, tooltip:"{categoryX}\nMean G3: {valueY.formatNumber('#.00')}\nN: {N}\nMedian: {median_G3}"}], {min:0,max:20,strictMinMax:true});
+      chartRefs.fail = makeCategoryChart("failuresChart", "category", [{name:"Mean G3",valueField:"mean_G3",color:COLORS.cyan,tooltip:"{categoryX}\nMean G3: {valueY.formatNumber('#.00')}\nN: {N}"},{name:"Median G3",valueField:"median_G3",color:COLORS.gold,tooltip:"{categoryX}\nMedian G3: {valueY.formatNumber('#.00')}\nN: {N}"}], {min:0,max:20,strictMinMax:true});
+      makeScatter();
+      chartRefs.gender = makeCategoryChart("genderChart", "category", [{name:"Mean G3",valueField:"mean_G3",color:COLORS.cyan,tooltip:"{categoryX}\nMean G3: {valueY.formatNumber('#.00')}\nN: {N}"}], {min:0,max:20,strictMinMax:true});
+      chartRefs.profile = makeCategoryChart("profileChart", "category", [{name:"Records",valueField:"N",color:COLORS.gold,tooltip:"{categoryX}\nRecords: {valueY}"}], {min:0});
+      chartRefs.ml = makeCategoryChart("mlChart", "label", [{name:"Mean MAE",valueField:"MAE_mean",color:COLORS.gold,tooltip:"{categoryX}\nMAE: {valueY.formatNumber('#.000')}\nRMSE: {RMSE_mean.formatNumber('#.000')}\nR²: {R2_mean.formatNumber('#.000')}"}], {min:0});
+      chartRefs.ml.xAxis.data.setAll(DATA.ml_comparison.map(d=>({...d,label:d.model})));
+      chartRefs.ml.series[0].data.setAll(DATA.ml_comparison.map(d=>({...d,label:d.model})));
+      const regressionTip = "{categoryY}\nβ = {valueX.formatNumber('#.000')}\n95% CI: [{low.formatNumber('#.000')}, {high.formatNumber('#.000')}]\nraw p = {p.formatNumber('#.000')}\nHolm p = {p_holm.formatNumber('#.000')}";
+      chartRefs.regression = makeHorizontalChart("regressionChart", "term", "coefficient", COLORS.cyan, regressionTip, -6, 3);
+      const regRows = DATA.regression_coefficients.map(d=>({term:d.term.replace("C(","").replace(")[T."," = ").replace("]",""), coefficient:d.coefficient, low:d.ci95_low_HC3, high:d.ci95_high_HC3, p:d.p_value_HC3, p_holm:d.p_holm_across_model_terms}));
+      chartRefs.regression.yAxis.data.setAll(regRows); chartRefs.regression.series.data.setAll(regRows);
+      const importanceTip = "{categoryY}\nMAE increase when shuffled: {valueX.formatNumber('#.000')}\nAcross-fold SD: {sd.formatNumber('#.000')}";
+      chartRefs.importance = makeHorizontalChart("importanceChart", "feature", "importance", COLORS.cyan, importanceTip, 0, undefined);
+      const impRows = DATA.ml_importance.map(d=>({feature:d.feature, importance:d.mean_permutation_importance, sd:d.sd_across_folds}));
+      chartRefs.importance.yAxis.data.setAll(impRows); chartRefs.importance.series.data.setAll(impRows);
+      buildModelTable();
+      updateDashboard();
+    }
+
+    async function checkApi() {
+      const badge = document.getElementById("apiStatus");
+      try {
+        const res = await fetch("/api/health", {cache:"no-store"});
+        if (!res.ok) throw new Error("API not ready");
+        const payload = await res.json();
+        badge.textContent = payload.model_loaded ? `● ${payload.model} online` : "● Model unavailable";
+        badge.classList.toggle("online", !!payload.model_loaded);
+        document.getElementById("predictStatus").textContent = payload.model_loaded ? `Connected to local Python model · nested-CV MAE ${fmt(payload.validation_mae,3)}.` : "Model artifact was not loaded.";
+      } catch (err) {
+        badge.textContent = "● Start local Python model server";
+        badge.classList.remove("online");
+        document.getElementById("predictStatus").textContent = "Run: py scripts/dashboard_server.py";
+      }
+    }
+    document.getElementById("predictionForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("predictButton"), status = document.getElementById("predictStatus");
+      button.disabled = true; button.textContent = "Predicting…"; status.textContent = "Sending profile to Python / scikit-learn…";
+      const payload = {
+        age: Number(document.getElementById("predAge").value),
+        absences: Number(document.getElementById("predAbsences").value),
+        studytime: Number(document.getElementById("predStudytime").value),
+        failures: Number(document.getElementById("predFailures").value),
+        schoolsup: document.getElementById("predSchoolsup").value,
+        paid: document.getElementById("predPaid").value
+      };
+      try {
+        const response = await fetch("/api/predict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Prediction request failed.");
+        document.getElementById("predictionValue").innerHTML = `${fmt(result.prediction)} <small>/ 20</small>`;
+        document.getElementById("gradeFill").style.width = `${Math.max(0,Math.min(100,result.prediction/20*100))}%`;
+        document.getElementById("predictionExplanation").textContent = `The fitted ${result.model} estimates G3 at ${fmt(result.prediction)} out of 20 for this hypothetical profile. It was fitted on all ${result.training_sample_size} mathematics records after nested-CV evaluation.`;
+        status.textContent = `Model response received · nested-CV MAE ${fmt(result.validation_mae)} points.`;
+      } catch (error) {
+        status.textContent = error.message.includes("Failed to fetch") ? "Python model API is offline. Start scripts/dashboard_server.py." : error.message;
+      } finally {
+        button.disabled = false; button.textContent = "Run model prediction ↗";
+      }
+    });
+
+    ["filterSchool","filterGender","filterAddress","filterStudytime","filterFailures","filterSchoolsup","filterPaid","filterAgeMin","filterAgeMax","filterAbsences"].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener(el.type === "range" ? "input" : "change", updateDashboard);
+    });
+    document.getElementById("resetFilters").addEventListener("click", () => {
+      document.getElementById("filterSchool").value = "all";
+      document.getElementById("filterGender").value = "all";
+      document.getElementById("filterAddress").value = "all";
+      document.getElementById("filterStudytime").value = "all";
+      document.getElementById("filterFailures").value = "all";
+      document.getElementById("filterSchoolsup").value = "all";
+      document.getElementById("filterPaid").value = "all";
+      document.getElementById("filterAgeMin").value = 15;
+      document.getElementById("filterAgeMax").value = 22;
+      document.getElementById("filterAbsences").value = 75;
+      explorerPage = 0;
+      updateDashboard();
+    });
+
+    document.getElementById("explorerSearch").addEventListener("input", () => { explorerPage = 0; renderExplorer(currentRows()); });
+    document.getElementById("explorerPrev").addEventListener("click", () => { explorerPage = Math.max(0, explorerPage - 1); renderExplorer(currentRows()); });
+    document.getElementById("explorerNext").addEventListener("click", () => { explorerPage += 1; renderExplorer(currentRows()); });
+    document.getElementById("explorerTableBody").addEventListener("click", event => { const btn = event.target.closest("button[data-row-id]"); if (btn) showRecordDetail(btn.dataset.rowId); });
+    document.getElementById("exportCsv").addEventListener("click", exportFilteredCSV);
+    document.getElementById("printDashboard").addEventListener("click", () => window.print());
+
+    renderEvidencePanels();
+    initCharts();
+    checkApi();
+  </script>
+</body>
+</html>

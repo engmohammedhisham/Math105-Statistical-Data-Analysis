@@ -56,6 +56,6 @@ Write approximately 3–5 sentences:
 - [ ] All numbers match `report/RESULTS.md`.
 - [ ] Figure/table is saved in the member's `results/` folder.
 - [ ] Editable source file is available.
-- [ ] No raw SPSS screenshot is used as the only visual.
+- [ ] Statistical figures are exported from the Python analysis and are readable without software screenshots.
 - [ ] No causal claim is made.
 - [ ] Speaker notes are complete.

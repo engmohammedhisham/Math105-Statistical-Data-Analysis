@@ -1,0 +1,13 @@
+﻿check,observed,expected,status
+Raw dataset shape,395 × 33,395 × 33,PASS
+Prepared dataset shape,395 × 34,395 × 34,PASS
+Missing values in raw data,0,0,PASS
+Missing values in prepared data,0,0,PASS
+Exact duplicate raw rows,0,0,PASS
+Exact duplicate prepared records (excluding row_id),0,0,PASS
+Raw-to-prepared transformation check,exact match,sex→gender plus sequential row_id,PASS
+row_id uniqueness and sequence,395 unique; 1–395,395 unique; 1–395,PASS
+G3 range,0–20,0–20,PASS
+studytime coding,"[1, 2, 3, 4]","[1, 2, 3, 4]",PASS
+gender coding,"['F', 'M']","['F', 'M']",PASS
+absences non-negative,0,0,PASS

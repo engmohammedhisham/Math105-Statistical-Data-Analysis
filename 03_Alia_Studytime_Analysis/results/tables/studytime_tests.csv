@@ -1,0 +1,7 @@
+﻿test,statistic,df,p_value,effect_size,effect_value,note
+One-way ANOVA (primary),1.7278351054436036,"3, 391",0.1607228096836638,eta_squared,0.01308359698668442,Group means comparison; assumptions interpreted with diagnostics.
+Welch ANOVA (sensitivity),1.592104501542363,"3, approximately 95.0",0.19641525513136834,,,Sensitivity check for unequal variances.
+Kruskal–Wallis (sensitivity),7.578856181381842,3,0.055566544434365706,epsilon_squared,0.019235675587263558,Rank-based sensitivity check.
+Levene (mean-centred),1.3635574302233848,"3, 391",0.25351888549972684,,,Homogeneity of variance check.
+Shapiro–Wilk on ANOVA residuals,0.9356288254070907,—,4.893332841988979e-12,,,Normality check; read with plots and sample size.
+Omega-squared (ANOVA),,—,,omega_squared,0.005497472294555124,Less biased ANOVA effect-size companion.
