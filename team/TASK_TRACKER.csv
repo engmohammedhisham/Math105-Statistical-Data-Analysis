@@ -1,8 +1,8 @@
-Member,Task,Status,Branch,Pull Request,Last updated,Notes
-Mohammed,Data preparation and audit,Not Started,data/mohammed-preparation,,,
-Saifallah,Descriptive statistics,Not Started,analysis/saifallah-descriptive,,,
-Alia,Studytime group comparison,Not Started,analysis/alia-studytime,,,
-Jana,Absences correlation,Not Started,analysis/jana-correlation,,,
-Mariam,gender-group comparison,Not Started,analysis/mariam-sex-comparison,,,
-Basmala,Previous-failures group comparison,Not Started,analysis/basmala-failures,,,
-Bassel,Multiple regression and diagnostics,Not Started,analysis/bassel-regression,,,
+﻿Member,Task,Status,Branch,Pull Request,Last updated,Notes
+Mohammed,Data preparation and audit,Under Review,data/mohammed-preparation,,2026-12-22,Data audit and prepared dataset verified; integrated audit outputs updated. Team member confirmation still required.
+Saifallah,Descriptive statistics,Under Review,analysis/saifallah-descriptive,,2026-12-22,"G3 descriptive tables, figures, report, and notebook integrated in Python. Member review and speaker confirmation pending."
+Alia,Studytime group comparison,Under Review,analysis/alia-studytime,,2026-12-22,Studytime analysis reproduced in integrated Python pipeline; member review and speaker confirmation pending.
+Jana,Absences correlation,Under Review,analysis/jana-correlation,,2026-12-22,"Absences–G3 Spearman analysis, bootstrap CI, report, and notebook integrated. Member review pending."
+Mariam,gender-group comparison,Under Review,analysis/mariam-sex-comparison,,2026-12-22,F/M comparison reproduced; effect size and Holm family-wise correction added. Member review pending.
+Basmala,Previous-failures group comparison,Under Review,analysis/basmala-failures,,2026-12-22,"Failures comparison, Dunn–Holm post-hoc, and effect-size CI integrated. Member review pending."
+Bassel,Multiple regression and diagnostics,Under Review,analysis/bassel-regression,,2026-12-22,"Multiple regression, HC3 robust inference, diagnostics, and report integrated. Member review pending."

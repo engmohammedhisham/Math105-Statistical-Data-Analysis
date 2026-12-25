@@ -1,10 +1,21 @@
-# Basmala — Previous Failures vs. Final Mathematics Grade (G3)
+# Basmala — Previous Failures and G3
 
-Member 6 · Basmala Mahmoud (202511768) · Team leader: Mohammed Hisham Samir Abdel-Aziz (202500703)
+## Scope
+Compare final mathematics grade (`G3`) across the original `failures` categories (0, 1, 2, 3).
 
-## Workspace and Git workflow
+## Method
+- Primary: Kruskal–Wallis.
+- Post-hoc: Dunn pairwise comparisons with Holm adjustment.
+- Sensitivity: one-way ANOVA and Welch ANOVA.
+- Report effect size and bootstrap confidence interval.
+- Keep the original four categories; do not merge 2 and 3 without approval.
 
-Keep all member-specific work inside `06_Basmala_Failures_vs_G3/`.
+## Integrated result
+Kruskal–Wallis H(3) = 53.12, p < .001, ε² = .135, stratified-bootstrap 95% CI [.091, .191]. The 0-failure group differs from the 1-, 2-, and 3-failure groups after Dunn–Holm adjustment. The 2- and 3-failure groups are small (n = 17 and 16).
+
+ data/mohammed-preparation
+## Reproducibility
+Use `python/Basmala_Failures_vs_G3_Analysis.ipynb` or the integrated notebook. Run `py scripts/run_project.py` from the project root. Python replaces SPSS; Jamovi is not used.
 
 - Work on your assigned feature branch.
 - Do not commit directly to the shared `main` branch.
@@ -100,3 +111,4 @@ UCI Machine Learning Repository — Student Performance Dataset:
 https://archive.ics.uci.edu/dataset/320/student-performance
 
 Cortez, P., & Silva, A. (2008). Using data mining to predict secondary school student performance.
+ main

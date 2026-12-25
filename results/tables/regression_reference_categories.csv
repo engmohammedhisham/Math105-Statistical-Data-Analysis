@@ -1,0 +1,8 @@
+﻿predictor,type,reference
+studytime,categorical,1 (<2 hours/week)
+failures,categorical,0 previous failures
+gender,categorical,F
+schoolsup,categorical,no
+paid,categorical,no
+age,numeric,per one-year increase
+absences,numeric,per one additional absence

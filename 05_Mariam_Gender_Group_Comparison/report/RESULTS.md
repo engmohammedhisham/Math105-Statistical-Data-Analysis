@@ -1,0 +1,3 @@
+# F and M Group Comparison — Results
+
+The F group (n = 208) had mean G3 = 9.97 (SD = 4.62), while the M group (n = 187) had mean G3 = 10.91 (SD = 4.50). Welch's independent-samples t-test gave t(390.57) = −2.07, p = .040, for the F-minus-M difference of −0.95 grade points (95% CI [−1.85, −0.05]). Hedges' g = −0.21, indicating a small standardized difference. The Mann–Whitney sensitivity test was similar (p = .041). However, after Holm correction across the four pre-specified bivariate hypotheses, the adjusted p-value is .119. The group difference should therefore be described as small and not robust to the family-wise correction.

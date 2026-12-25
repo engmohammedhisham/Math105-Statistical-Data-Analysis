@@ -1,33 +1,17 @@
-# Saifallah — Descriptive statistics and G3 distribution
+# Saifallah — Descriptive Statistics for G3
 
-## Your workspace
-Upload all your project work inside this folder. Keep the shared `main` branch clean by working on your own branch and opening a Pull Request.
+## Scope
+Describe the distribution of final mathematics grade (`G3`) across the full mathematics sample.
 
-## Assigned work
-- [ ] Calculate N, mean, median, mode, SD, variance, min/max, quartiles, and IQR for G3.
-- [ ] Create the frequency distribution for G3.
-- [ ] Create a histogram and boxplot.
-- [ ] Interpret central tendency, dispersion, and distribution shape.
-- [ ] Cross-check key results in a second tool where feasible.
+## Integrated deliverables
+- `python/descriptive_g3_analysis.ipynb`
+- `report/RESULTS.md`
+- `results/tables/g3_descriptive_statistics.csv`
+- `results/tables/g3_frequency_distribution.csv`
+- `results/figures/g3_histogram.png`
+- `results/figures/g3_boxplot.png`
 
-## Required deliverables
-- [ ] Excel workbook
-- [ ] SPSS output / syntax where used
-- [ ] Python script or notebook
-- [ ] G3 summary table
-- [ ] Histogram and boxplot
-- [ ] Short interpretation
+The descriptive analysis reports N, mean, median, mode, standard deviation, variance, range, quartiles, IQR, skewness, kurtosis, and the full 0–20 frequency distribution. The 38 recorded zero grades are retained.
 
-## Suggested folder structure
-- `excel/` — editable Excel workbook(s)
-- `spss/syntax/` — SPSS `.sps` syntax
-- `spss/output/` — final `.spv` output or exported PDF
-- `python/` — `.py` scripts or `.ipynb` notebooks
-- `results/tables/` — final tables
-- `results/figures/` — final charts and figures
-- `report/RESULTS.md` — concise interpretation and statistical reporting
-
-Create these subfolders as needed. Keep filenames descriptive and do not upload temporary files.
-
-## Results reporting template
-Copy `../../docs/templates/RESULTS_TEMPLATE.md` into your `report/` folder and complete it with actual results. Do not invent or estimate results.
+## Reproducibility
+Run `py scripts/run_project.py` from the project root. The integrated Python pipeline generates the same outputs.

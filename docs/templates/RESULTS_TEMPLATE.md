@@ -108,7 +108,7 @@ Discuss relevant limitations, such as:
 
 ## 9. Reproducibility and file checklist
 - [ ] Editable source file is uploaded.
-- [ ] SPSS syntax/output or Python code/notebook is uploaded, if used.
+- [ ] Python code/notebook and reproducible output files are uploaded.
 - [ ] Tables and figures are saved in the correct folders.
 - [ ] Reported values match the saved output.
 - [ ] Dataset version is identified.

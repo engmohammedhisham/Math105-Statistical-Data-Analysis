@@ -1,0 +1,5 @@
+﻿test,statistic,df,p_value,effect_size,effect_value,ci95_low,ci95_high,note
+Kruskal–Wallis (primary),53.11507005042824,3,1.7326673682737874e-11,epsilon_squared,0.13480982246301582,0.09089456563104258,0.19143293339099268,Rank-based group comparison; Dunn–Holm post-hoc.
+One-way ANOVA (sensitivity),20.778270848358368,"3, 391",1.6421656015989467e-12,eta_squared,,,,Parametric sensitivity check.
+Welch ANOVA (sensitivity),18.402973114437284,"3, approximately 36.7",1.8709500026492848e-07,,,,,Parametric sensitivity check.
+Levene (mean-centred),1.2015150624139976,"3, 391",0.3089478370010795,,,,,Homogeneity of variance check.

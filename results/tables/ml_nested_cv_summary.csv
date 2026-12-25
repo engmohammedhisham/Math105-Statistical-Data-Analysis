@@ -1,0 +1,4 @@
+﻿model,MAE_mean,MAE_sd,RMSE_mean,RMSE_sd,R2_mean,R2_sd,n_outer_folds,evaluation
+Nested model-family selection,3.0687762126582676,0.20422570498115392,3.9767326923449673,0.24400102257376874,0.22920710470858624,0.09690140752564007,5,Nested 5-fold outer CV; 3-fold inner model-family / hyperparameter selection
+Fixed Random Forest,3.071724195927031,0.2205612176186096,3.9625762510627487,0.25449265757032624,0.2342277639677329,0.1026220065510977,5,Nested 5-fold outer CV; 3-fold inner model-family / hyperparameter selection
+Mean baseline,3.434097099823746,0.3759011584951467,4.568074684864155,0.405017851568648,-0.0076157138383492915,0.009924737227602669,5,Nested 5-fold outer CV; 3-fold inner model-family / hyperparameter selection

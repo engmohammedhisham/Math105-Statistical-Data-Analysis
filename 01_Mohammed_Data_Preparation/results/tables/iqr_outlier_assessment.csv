@@ -1,5 +1,5 @@
-﻿Variable,Q1,Q3,IQR,Lower Bound,Upper Bound,Potential Outliers
-absences,0,8,8,-12.0,20.0,15
-G1,8,13,5,0.5,20.5,0
-G2,9,13,4,3.0,19.0,13
-G3,8,14,6,-1.0,23.0,0
+﻿variable,Q1,Q3,IQR,lower_fence,upper_fence,potential_outliers_n,observed_min,observed_max,decision
+absences,0.0,8.0,8.0,-12.0,20.0,15,0,75,"Retained; IQR flags are screening signals, not deletion rules."
+G1,8.0,13.0,5.0,0.5,20.5,0,3,19,"Retained; IQR flags are screening signals, not deletion rules."
+G2,9.0,13.0,4.0,3.0,19.0,13,0,19,"Retained; IQR flags are screening signals, not deletion rules."
+G3,8.0,14.0,6.0,-1.0,23.0,0,0,20,"Retained; IQR flags are screening signals, not deletion rules."

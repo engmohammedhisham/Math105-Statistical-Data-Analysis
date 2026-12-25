@@ -2,85 +2,111 @@
 
 **Group 1 | Fall 2026**
 
-A shared workspace for the group's statistical analysis project using **Excel, IBM SPSS Statistics, and Python**.
+## Project
 
-## Project question
+**Factors Associated with Mathematics Achievement among Secondary School Students: A Statistical Analysis of the UCI Student Performance Dataset**
 
-Which selected study-habit and student-background factors are statistically associated with the final mathematics grade (`G3`) in the UCI Student Performance mathematics dataset?
+This project studies selected study-habit and student-background factors associated with the final mathematics grade (`G3`) in the UCI Student Performance mathematics dataset.
 
-## Dataset
+## Data scope
 
-- Official source: https://archive.ics.uci.edu/dataset/320/student+performance
-- Use **`student-mat.csv` only**.
-- Do not merge it with `student-por.csv`.
-- The original CSV uses a semicolon (`;`) delimiter.
-- The team leader places the untouched source file in `data/raw/` and the single approved cleaned version in `data/processed/`.
-- All members must analyze the same approved cleaned file.
+- Source: UCI Student Performance dataset.
+- File used: `student-mat.csv` only.
+- Sample in the supplied file: 395 records and 33 original variables.
+- Prepared file: `data/processed/student_math_clean.csv` (395 × 34; adds `row_id`, renames `sex` to `gender`).
+- Do not merge `student-por.csv`.
+- The original raw file is preserved unchanged.
+- No records were removed or imputed. Potential outliers were screened and retained.
 
-## Repository map
+## Technology architecture
 
-| Folder | Owner | Responsibility |
-|---|---|---|
-| `data/` | Mohammed | Raw and approved processed dataset |
-| `01_Mohammed_Data_Preparation/` | Mohammed | Data audit, cleaning, codebook |
-| `02_Saifallah_Descriptive_Statistics/` | Saifallah | Descriptive statistics and G3 distribution |
-| `03_Alia_Studytime_Analysis/` | Alia | Study-time categories vs G3 |
-| `04_Jana_Correlation_Analysis/` | Jana | Absences vs G3 correlation |
-| `05_Mariam_Gender_Group_Comparison/` | Mariam | F vs M group comparison |
-| `06_Basmala_Failures_Group_Comparison/` | Basmala | Previous failures vs G3 |
-| `07_Bassel_Multiple_Regression/` | Bassel | Multiple regression and diagnostics |
-| `presentation/` | Mohammed (coordinated) | Integrated presentation |
-| `references/` | All members; Mohammed checks | Sources and software versions |
-| `team/` | Mohammed | Roles, tracker, workflow |
+**Python is the project's sole statistical-computing environment and the source of truth for all analysis and machine learning. SPSS and Jamovi are not used in the active workflow.**
 
-Each member should upload work **only to their own folder**, unless the team leader asks otherwise.
+- pandas / NumPy: data handling and numerical computation.
+- SciPy: statistical tests and bootstrap procedures.
+- statsmodels: OLS regression, HC3 robust inference, and diagnostics.
+- scikit-learn: nested-CV model selection and a local prediction API.
+- Matplotlib: static, presentation-ready figures.
+- amCharts 5: interactive browser dashboard. Python prepares the data; amCharts renders the charts. amCharts is JavaScript, not a Python package.
+- Existing Excel workbooks are retained as supplementary evidence; they are not the source of truth for the new integrated pipeline.
 
-## Required files from each member
+See `docs/TOOL_ARCHITECTURE.md`, `docs/METHODOLOGY_DECISIONS.md`, and `docs/SOFTWARE_DECISION.md`.
 
-- Editable Excel workbook (`.xlsx`) when Excel is used.
-- SPSS syntax (`.sps`) and final output (`.spv` or exported PDF) when SPSS is used.
-- Python script (`.py`) or notebook (`.ipynb`) when Python is used.
-- Final tables and figures in the member's `results/` folder.
-- A short interpretation in `report/RESULTS.md`.
-- A brief note describing the statistical test, why it was selected, assumptions checked, sample size, statistic, p-value, and effect size / confidence interval where applicable.
+## Run the full project
 
-Do not upload screenshots as the only evidence. Keep the editable source files.
+1. Use Python 3.13 or a compatible environment.
+2. Install the pinned dependencies:
 
-## Collaboration workflow
+   ```bash
+   py -m pip install -r requirements.txt
+   ```
 
-1. Mohammed creates a **Private** GitHub repository and adds the other six members as collaborators.
-2. Each member creates a branch from `main`, for example: `analysis/saifallah-descriptive`.
-3. Work only inside your assigned folder.
-4. Commit changes regularly with a clear message.
-5. Open a Pull Request (PR) to merge your branch into `main`.
-6. Mohammed reviews the files and merges the PR after checking completeness.
-7. Update `team/TASK_TRACKER.csv` when your task moves to another status.
+3. From the project root, run:
 
-Suggested statuses: `Not Started`, `In Progress`, `Under Review`, `Completed`.
+   ```bash
+   py scripts/run_project.py
+   ```
+
+This regenerates the audit tables, statistical results, figures, model artifact, dashboard JSON, and self-contained dashboard HTML.
+
+4. Start the integrated dashboard and local prediction API from the project root:
+
+   ```bash
+   py scripts/dashboard_server.py
+   ```
+
+   On Windows, `py scripts/dashboard_server.py` is also supported, or double-click `START_DASHBOARD.bat`. Then open `http://127.0.0.1:8000/dashboard/` and keep the terminal window open. Use this server instead of `py -m http.server` when you want the live model prediction form. The global filters update descriptive KPIs, charts and the row explorer; full-sample p-values, regression results and nested-CV metrics remain unchanged. The dashboard also includes the full test tables, regression diagnostics, model-selection stability, out-of-fold error profile, data-quality checks, variable dictionary, sources, and CSV / PDF export. The interactive charts load amCharts 5.25.4 from the official CDN, so an internet connection is required. Static PNG figures remain available offline in `results/figures/`.
+
+## Main deliverables
+
+| Area | Location |
+|---|---|
+| Integrated Python pipeline | `src/analysis_pipeline.py` |
+| One-command runner | `scripts/run_project.py` |
+| Integrated analysis notebook | `notebooks/Integrated_Analysis.ipynb` |
+| Machine-learning notebook | `08_ML_Extension/python/ML_Model_Evaluation.ipynb` |
+| Statistical result tables | `results/tables/` |
+| Static figures | `results/figures/` |
+| Interactive amCharts dashboard | `dashboard/index.html` |
+| Local dashboard + prediction API | `scripts/dashboard_server.py` |
+| Nested-CV model selection | `src/advanced_ml.py` |
+| Trained demonstration model | `models/g3_model_selection_pipeline.joblib` |
+| Model limitations and intended use | `models/MODEL_CARD.md` |
+| Integrated findings | `reports/FINAL_RESULTS.md` |
+| Project quality review | `reports/PROJECT_QA.md` |
+| Environment versions | `environment.json` |
+| Superseded intermediate files | `archive/legacy_intermediate_outputs/` |
+
+## Main analytical questions
+
+1. What does the distribution of final mathematics grade (`G3`) look like?
+2. Do grades differ across weekly study-time categories?
+3. Is the number of absences associated with G3?
+4. Does G3 differ between the F and M groups recorded in the dataset?
+5. Does G3 differ across previous-failures categories?
+6. Which selected factors are associated with G3 when considered together?
+7. Can a small machine-learning model predict G3 better than a mean-only baseline?
 
 ## Statistical safeguards
 
-- `studytime` is a **category / time band**, not an exact number of hours.
-- Treat categorical predictors as categorical; do not assume category codes are equally spaced.
-- Choose ANOVA, Welch ANOVA, Kruskal–Wallis, Pearson, Spearman, t-test, or Mann–Whitney based on data checks and assumptions—not by convenience.
-- Report effect sizes and confidence intervals where appropriate, not p-values alone.
-- Use `p < .001`, not `p = .000`.
-- The dataset is observational. Report associations; do not claim causation.
-- Exclude `G1` and `G2` from the primary explanatory regression model. They are earlier grades and can dominate the model if the goal is to study background and study-habit factors.
+- `studytime` is categorical; its numeric codes are not exact hours.
+- `failures` is treated as categorical in group comparisons and regression.
+- `G1` and `G2` are excluded from the primary explanatory regression and the ML model.
+- Effect sizes and confidence intervals accompany p-values where appropriate.
+- Holm adjustment is reported for the four pre-specified bivariate tests.
+- The dataset is observational. Findings describe associations, not causes.
+- The ML model is exploratory and is not intended for decisions about individual students.
 
-## File naming
+## Course presentation
 
-Use clear, consistent names:
+The assignment brief specifies eight required sections: Title Slide, Delegation of Responsibilities, Research Question, Background Information, Methodology, Results, Discussion, and References. The suggested deck uses approximately 12 slides, a 15-minute presentation, and 5 minutes for Q&A. The team has seven presenters. The stated deadline in the Master Plan is December 30, 2026, 11:59 PM.
 
-- `descriptive_g3_summary.xlsx`
-- `studytime_anova.sps`
-- `absences_spearman.py`
-- `gender_group_comparison_results.xlsx`
-- `failures_boxplot.png`
-- `multiple_regression_diagnostics.ipynb`
+## Important course-rubric note
 
-Use lowercase, underscores, and meaningful names. Include dates only when versioning is genuinely needed (`2026-12-05`).
+The project has adopted Python instead of SPSS for the active statistical workflow. Python performs data preparation, descriptive and inferential statistics, regression, diagnostics, machine learning, and reproducible exports. amCharts 5 is used only for interactive visualization; existing Excel workbooks are supplementary review files. Original SPSS starter syntax files are preserved in `archive/legacy_spss_templates/` for traceability only; they were not executed and are not part of the active workflow. If the course rubric explicitly mandates SPSS output, instructor acceptance of this substitution is still required before submission. Do not claim SPSS was used.
 
-## Important
+## Source
 
-Do not commit passwords, access tokens, private student records, or personal information. Do not overwrite another member's files. For Excel and PowerPoint files, avoid simultaneous editing of the same file; GitHub cannot reliably merge binary Office documents.
+Cortez, P. (2008). *Student Performance* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T
+
+Cortez, P., & Silva, A. (2008). Using data mining to predict secondary school student performance. *Proceedings of the 5th Annual Future Business Technology Conference*.

@@ -1,0 +1,14 @@
+﻿diagnostic,value,p_value,interpretation
+N,395.0,,Complete-case sample; no rows excluded.
+R-squared,0.18825968666841464,,Proportion of sample variation associated with model predictors.
+Adjusted R-squared,0.1649459962071942,,Adjusted model fit.
+HC3 robust model F,7.110686195636645,5.091837435920376e-11,Overall robust test of the model.
+Breusch–Pagan LM,28.76754540605165,0.0024662233517529384,Evidence of heteroskedasticity; HC3 robust SEs are reported.
+Shapiro–Wilk residuals,0.9694970968815765,2.4073009950577576e-07,Residual normality is rejected; interpret with bounded/discrete outcome and N.
+Jarque–Bera residuals,31.032394296899767,1.8255813833248945e-07,Residual normality diagnostic.
+Durbin–Watson,2.025562490847709,,Residual serial-correlation diagnostic; cross-sectional context.
+RESET functional-form test,0.4185498608486785,0.5180500711258926,No evidence of this specific quadratic specification issue.
+Maximum VIF,1.607121663745504,,Low maximum VIF; no severe multicollinearity signal.
+Cook's D maximum,0.04344736722488992,,Largest single-case influence measure.
+Cook's D count above 4/N,36.0,,Screening flag only; observations are not deleted automatically.
+Cook's D 4/N threshold,0.010126582278481013,,Common influence-screening threshold.

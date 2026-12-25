@@ -1,51 +1,65 @@
 # Presentation Workspace
 
 ## Purpose
-This folder contains the integrated presentation for the Math 105 Statistical Data Analysis project. Mohammed coordinates the final deck and maintains the approved presentation version.
+Prepare the integrated Math 105 Statistical Data Analysis presentation from the approved Python results and the interactive amCharts dashboard.
 
-## What each member must submit
-Save your contribution in your own numbered member folder, not directly in the shared PowerPoint:
-1. Final, verified table(s) and figure(s).
-2. A completed `report/SLIDE_CONTENT.md` using the shared template.
-3. Speaker notes for the part you are presenting.
-4. The editable source file used to produce each table or figure, where applicable.
+## Official required sections
+The Master Plan specifies these eight sections:
+1. Title Slide
+2. Delegation of Responsibilities
+3. Research Question
+4. Background Information
+5. Methodology
+6. Results
+7. Discussion
+8. References
 
-## Suggested presentation structure
+## Suggested 12-slide structure
 1. Title and team members.
-2. Research question and project objectives.
-3. Dataset source, selected file, sample, and variables.
-4. Data preparation and quality checks.
-5. Descriptive statistics for final mathematics grade (`G3`).
-6. Study-time group comparison.
-7. Absences–G3 correlation analysis.
-8. F versus M group comparison.
-9. Previous-failures group comparison.
-10. Multiple linear regression and diagnostics.
-11. Integrated discussion, limitations, and conclusion.
-12. References.
+2. Delegation of responsibilities.
+3. Research question, objectives, and hypotheses.
+4. Dataset, source, sample, and selected variables.
+5. Data preparation and quality audit.
+6. Descriptive statistics: G3 distribution.
+7. Studytime and absences analyses.
+8. F versus M comparison.
+9. Previous-failures comparison and post-hoc results.
+10. Multiple regression and diagnostics.
+11. Exploratory machine learning, integrated discussion, limitations, and conclusion.
+12. References and questions.
 
-The order may be adjusted to match the instructor's rubric and the final results. Do not include a section if its analysis has not been completed and checked.
+The order may be adjusted to match the instructor's rubric. The deck should target a 15-minute presentation followed by 5 minutes of Q&A. There are seven presenters; distribute speaking time deliberately and avoid duplicate explanations.
+
+## Evidence and design rules
+- Use `reports/FINAL_RESULTS.md` as the approved narrative source.
+- Use only figures and tables from `results/` or the relevant member folders.
+- Use the amCharts dashboard as an interactive companion/demo; do not paste a screenshot and describe it as a live dashboard.
+- Every displayed number must match the current CSV outputs.
+- Keep chart titles, axes, units, sample sizes, confidence intervals, and effect sizes readable.
+- Explain that the dataset is observational and that associations are not causes.
+- Mention that the ML model is exploratory and not externally validated.
+- Keep the free amCharts attribution visible.
+- State clearly that Python replaces SPSS in the active statistical workflow; do not claim SPSS or Jamovi was used.
+- Describe Python 3.13.5, pandas, NumPy, SciPy, statsmodels, scikit-learn, and Matplotlib as the computational stack; describe amCharts 5 as the JavaScript visualization layer.
+- If the course rubric explicitly mandates SPSS output, note that instructor acceptance of the Python substitution is still required.
 
 ## File locations
 - Working draft: `presentation/draft/`
 - Approved final deck: `presentation/final/`
 - Individual charts, tables, and slide contributions: each member's `results/` and `report/` folders.
 
-## Integration rules
-- Mohammed integrates only reviewed contributions into the final PowerPoint.
-- Only one person edits the integrated `.pptx` at a time. GitHub cannot reliably merge simultaneous edits to binary Office files.
-- Use descriptive filenames, for example `slide_06_studytime_boxplot.png`.
-- Do not paste screenshots of raw SPSS output as final figures. Recreate clean, readable charts and tables.
-- Every displayed number must match the member's final analysis output.
-- Keep chart titles, axis labels, units, group names, and sample sizes visible.
-- Do not claim causation from this observational dataset.
-
 ## Final presentation review
-- [ ] Research question and objectives match the project README.
+- [ ] All eight required sections are present.
 - [ ] The mathematics dataset (`student-mat.csv`) is identified correctly.
-- [ ] Every table and figure is traceable to an approved analysis file.
-- [ ] Statistical tests and assumptions are described accurately.
-- [ ] p-values, confidence intervals, and effect sizes are reported where applicable.
-- [ ] The conclusion does not overstate the evidence.
+- [ ] Team roles and presenter order are accurate and approved.
+- [ ] Every table and figure is traceable to a current analysis file.
+- [ ] Statistical tests, assumptions, p-values, confidence intervals, and effect sizes are described accurately.
+- [ ] Holm correction and the small gender effect are explained honestly.
+- [ ] Previous failures are presented as the strongest observed association, not as a causal claim.
+- [ ] Regression diagnostics and HC3 robust inference are summarized accurately.
+- [ ] ML limitations and absence of external validation are stated.
 - [ ] References and dataset attribution are included.
-- [ ] Speaker notes and final slide order are checked.
+- [ ] Speaker notes are complete and the full deck is rehearsed within 15 minutes.
+
+## Folder-to-presentation prompt
+Use `presentation/ANIMATED_PRESENTATION_PROMPT.md` when uploading this project folder to an AI presentation tool. It contains the source-of-truth hierarchy, exact result values, required sections, animation direction, speaker-note requirements, and final QC checklist.
